@@ -1,1 +1,68 @@
+/* Fonts: Golos Text (body; drawn for Cyrillic, full Latin-ext for Serbian)
+   and Literata (headings; a calm book serif). Self-hosted via @fontsource. */
+@import "@fontsource/golos-text/cyrillic-400.css";
+@import "@fontsource/golos-text/cyrillic-500.css";
+@import "@fontsource/golos-text/cyrillic-600.css";
+@import "@fontsource/golos-text/latin-400.css";
+@import "@fontsource/golos-text/latin-500.css";
+@import "@fontsource/golos-text/latin-600.css";
+@import "@fontsource/golos-text/latin-ext-400.css";
+@import "@fontsource/golos-text/latin-ext-500.css";
+@import "@fontsource/golos-text/latin-ext-600.css";
+@import "@fontsource-variable/literata/index.css";
+@import "leaflet/dist/leaflet.css";
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Golos Text", system-ui, sans-serif;
+  --font-serif: "Literata Variable", Georgia, serif;
+
+  --color-paper: #f6f2ea;
+  --color-ink: #1d1a17;
+
+  --color-blood-50: #fbf1f0;
+  --color-blood-100: #f5dcd9;
+  --color-blood-200: #ebb8b2;
+  --color-blood-500: #b8352c;
+  --color-blood-600: #9e2a22;
+  --color-blood-700: #82211b;
+  --color-blood-800: #651a15;
+
+  --color-pine-50: #eef4f2;
+  --color-pine-100: #d6e6e1;
+  --color-pine-200: #b0cec5;
+  --color-pine-500: #2f7a6c;
+  --color-pine-600: #256558;
+  --color-pine-700: #1d5047;
+  --color-pine-800: #173f38;
+}
+
+html, body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-serif { font-feature-settings: "kern", "liga"; letter-spacing: -0.005em; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+.leaflet-container { font-family: var(--font-sans); background: #e9e4da; }
+.leaflet-popup-content { margin: 10px 12px; font-size: 13px; line-height: 1.4; }
+
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: white; }
+  .print-full { height: auto !important; overflow: visible !important; }
+}
