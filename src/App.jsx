@@ -27,6 +27,15 @@ const uid = () => Date.now() + Math.floor(Math.random() * 1000);
 const ADMIN_HASH = (import.meta.env.VITE_ADMIN_HASH || "").replace(/^#/, "").trim();
 const isAdminHash = () => typeof window !== "undefined" && ADMIN_HASH.length > 0 && window.location.hash === `#${ADMIN_HASH}`;
 
+// Language and section from a prerendered URL like /en/vaccines/.
+function routeFromPath() {
+  if (typeof window === "undefined") return {};
+  const m = window.location.pathname.match(/^\/(ru|en|sr)(?:\/([a-z-]+))?\/?$/);
+  if (!m) return {};
+  const tab = { donation: "donation", deferrals: "donation", blood: "donation", vaccines: "vaccines", foreigners: "vaccines", places: "map" }[m[2]];
+  return { lang: m[1], tab };
+}
+
 export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [lang, setLangState] = useState("ru");
@@ -66,7 +75,9 @@ export default function App() {
       const v = await store.get(K.vaccines);
       const r = await store.get(K.records);
       const pl = await store.get(K.plans);
-      setLangState(LANGS.includes(savedLang) ? savedLang : detectLang());
+      const route = routeFromPath();
+      setLangState(route.lang || (LANGS.includes(savedLang) ? savedLang : detectLang()));
+      if (route.tab) setMainTab(route.tab);
       if (p && p.age) {
         setBasic({ ...emptyBasic, ...p, city: normalizeCity(p.city), chronic: p.chronic || {} });
         setScreen("app");
@@ -96,6 +107,15 @@ export default function App() {
   useEffect(() => { if (loaded) store.set(K.records, { vaxRecords, donationRecords }); }, [vaxRecords, donationRecords, loaded]);
   useEffect(() => { if (loaded) store.set(K.plans, plans); }, [plans, loaded]);
   useEffect(() => { if (typeof document !== "undefined") document.documentElement.lang = lang === "sr" ? "sr-Latn" : lang; }, [lang]);
+  // Keep the admin screen out of search results.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    let tag = document.querySelector('meta[name="robots"]');
+    if (screen === "admin") {
+      if (!tag) { tag = document.createElement("meta"); tag.name = "robots"; document.head.appendChild(tag); }
+      tag.content = "noindex, nofollow";
+    } else if (tag) tag.remove();
+  }, [screen]);
 
   const vaxLabel = id => (vaccinesData(lang).find(v => v.id === id) || {}).label || id;
 

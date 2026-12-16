@@ -46,6 +46,18 @@ npm run dev
 Подключён Vercel Web Analytics (`<Analytics />` в `src/main.jsx`), в проекте Vercel он уже включён.
 Статистика: Vercel → проект → вкладка **Analytics**.
 
+## Поисковики и ИИ
+
+- При сборке (`npm run build`) скрипт `scripts/prerender.mjs` создаёт статические страницы разделов
+  на трёх языках: `/ru/`, `/en/`, `/sr/` и разделы `donation`, `deferrals`, `blood`, `vaccines`,
+  `places`, `foreigners` (только RU и EN). Текст берётся из `src/data/`, страницы описаны в `src/seo/pages.js`.
+  Боты видят готовый текст, а у людей сверху загружается приложение (язык и вкладка берутся из адреса).
+- Там же генерируются `sitemap.xml` (с `hreflang`) и `llms.txt`; `public/robots.txt` разрешает индексацию всем,
+  кроме `/api/`. На каждой странице есть `canonical`, `hreflang` и разметка JSON-LD.
+- Админка помечается `noindex`, журнал хранится только в браузере и своего адреса не имеет.
+- После деплоя добавь сайт в Google Search Console, Bing Webmaster Tools и Яндекс.Вебмастер
+  и отправь `https://vaxseal.vercel.app/sitemap.xml`.
+
 ## Карта
 
 Карта показывает все пункты сразу, а при выборе пункта оставляет только его.
