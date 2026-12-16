@@ -19,6 +19,7 @@ const text = html => decode(html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g
 // Collection drives and new points; skips receptions, awards and other news.
 const RELEVANT = /(пункт|punkt|акциј|akcij|давањ[аеу] крви|davanj[aeu] krvi|аутобус|autobus|терен|teren)/i;
 const LAYOUT = /(menu|header|footer|nav|content|main|wrapper|container|sidebar|slider|modal|logo|search|social|facebook|fb-)/i;
+const SKIP = /(пријем|prijem|награ|nagrad|конкурс|konkurs|оглас|oglas|набавк|nabavk)/i;
 const DATE = /(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})\.?/;
 const MONTHS = ["јануар","фебруар","март","април","мај","јун","јул","август","септембар","октобар","новембар","децембар"];
 const MONTHS_LAT = ["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
@@ -59,7 +60,7 @@ export function parseItks(rawHtml) {
     const heading = seg.match(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i) || seg.match(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/i);
     const title = heading ? text(heading[1]) : "";
     const body = text(seg.replace(/^[^>]*>/, ""));
-    if (!title || title.length < 4 || !RELEVANT.test(body)) continue;
+    if (!title || title.length < 4 || SKIP.test(title) || !RELEVANT.test(title + " " + body.slice(0, 400))) continue;
     const dt = findDate(body);
     const rest = body.replace(title, "").replace(dt ? dt.match : "", "").trim();
     seen.add(id);
