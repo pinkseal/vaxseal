@@ -1,11 +1,11 @@
-import { Analytics } from "@vercel/analytics/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { store } from "./lib/store.js";
 import { LangContext, buildDict, detectLang, LANGS } from "./lib/i18n.jsx";
-import { fetchRecommendations, fetchItks } from "./lib/api.js";
+import { fetchRecommendations, fetchPlaceOverrides, fetchItks } from "./lib/api.js";
+import { PlacesContext } from "./lib/places.jsx";
 import { UI } from "./data/ui.js";
 import { vaccinesData } from "./data/vaccines.js";
-import { normalizeCity } from "./data/places.js";
+import { normalizeCity, mergePlaces } from "./data/places.js";
 import { Icon } from "./components/ui.jsx";
 import { AddDonationSheet, AddVaccineSheet, AddPlanSheet } from "./components/forms.jsx";
 import { WelcomeScreen, BasicScreen } from "./screens/Onboarding.jsx";
@@ -21,6 +21,11 @@ const K = { lang: "vaxpack-lang", profile: "vaxpack-profile", vaccines: "vaxpack
 
 const emptyBasic = { age: "", city: "", gender: "", bloodGroup: "", country: "RS", chronic: {}, allergies: "", notes: "" };
 const uid = () => Date.now() + Math.floor(Math.random() * 1000);
+
+// The admin screen opens only at the secret hash set in VITE_ADMIN_HASH (without "#").
+// The value lives in Vercel env vars, not in the repo. If it is not set, admin is unreachable.
+const ADMIN_HASH = (import.meta.env.VITE_ADMIN_HASH || "").replace(/^#/, "").trim();
+const isAdminHash = () => typeof window !== "undefined" && ADMIN_HASH.length > 0 && window.location.hash === `#${ADMIN_HASH}`;
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
@@ -48,6 +53,8 @@ export default function App() {
   const [recItems, setRecItems] = useState([]);
   const [recMode, setRecMode] = useState("server");
   const [showTerms, setShowTerms] = useState(false);
+  const [placeOverrides, setPlaceOverrides] = useState([]);
+  const places = useMemo(() => mergePlaces(placeOverrides), [placeOverrides]);
   const [itks, setItks] = useState({ items: [], live: false, loading: true });
 
   const setLang = l => { setLangState(l); if (loaded) store.set(K.lang, l); };
@@ -70,15 +77,16 @@ export default function App() {
       }
       if (r) { setVaxRecords(r.vaxRecords || []); setDonationRecords(r.donationRecords || []); }
       if (pl) setPlans(pl);
-      if (typeof window !== "undefined" && window.location.hash === "#admin") setScreen("admin");
+      if (isAdminHash()) setScreen("admin");
       setLoaded(true);
     })();
     fetchRecommendations().then(({ items, mode }) => { setRecItems(items); setRecMode(mode); });
+    fetchPlaceOverrides().then(({ items }) => setPlaceOverrides(items));
     fetchItks().then(res => setItks({ ...res, loading: false }));
   }, []);
 
   useEffect(() => {
-    const onHash = () => { if (window.location.hash === "#admin") setScreen("admin"); };
+    const onHash = () => { if (isAdminHash()) setScreen("admin"); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -182,7 +190,6 @@ export default function App() {
   };
 
   const openMap = filter => { setMapFilter(filter || "all"); setMapCity(basic.city); setMainTab("map"); };
-  const openAdmin = () => { setScreen("admin"); if (typeof window !== "undefined") window.location.hash = "admin"; };
   const exitAdmin = () => {
     if (typeof window !== "undefined") history.replaceState(null, "", window.location.pathname + window.location.search);
     setScreen(basic.age ? "app" : "welcome");
@@ -192,7 +199,7 @@ export default function App() {
   const ctx = { lang, t, setLang };
 
   if (!loaded) {
-    return <div className="min-h-[100dvh] bg-paper flex items-center justify-center text-blood-600"><Icon name="drop" className="w-8 h-8 animate-pulse" /></div>;
+    return <div className="min-h-[100dvh] bg-paper flex items-center justify-center text-blood-600"><img src="/logo.png" alt="" width={64} height={64} className="animate-pulse" /></div>;
   }
 
   const nav = [
@@ -204,7 +211,7 @@ export default function App() {
 
   return (
     <LangContext.Provider value={ctx}>
-      <Analytics />
+    <PlacesContext.Provider value={places}>
       {screen === "welcome" && <WelcomeScreen onStart={() => setScreen("basic")} onOpenTerms={() => setShowTerms(true)} onImport={importData} />}
       {screen === "basic" && <BasicScreen data={basic} onChange={setBasic} onBack={() => setScreen("welcome")} onNext={() => { setScreen("app"); setMainTab("donation"); }} />}
       {screen === "quiz" && (
@@ -212,7 +219,7 @@ export default function App() {
           onChange={{ setDone: setQuizDone, setDk: setQuizDk, setNot: setQuizNot }}
           onFinish={finishQuiz} onBack={() => setScreen("app")} />
       )}
-      {screen === "admin" && <AdminScreen recMode={recMode} recItems={recItems} onItemsChange={setRecItems} onExit={exitAdmin} />}
+      {screen === "admin" && <AdminScreen recMode={recMode} recItems={recItems} onItemsChange={setRecItems} places={places} placeOverrides={placeOverrides} onPlacesChange={setPlaceOverrides} onExit={exitAdmin} />}
       {screen === "app" && (
         <div className="flex flex-col max-w-md mx-auto bg-paper overflow-hidden print-full md:border-x md:border-stone-200" style={{ height: "100dvh" }}>
           {mainTab === "donation" && (
@@ -231,7 +238,7 @@ export default function App() {
             <JournalScreen basic={basic} onChange={setBasic} vaxRecords={vaxRecords} donationRecords={donationRecords}
               onAddDonationClick={() => setSheet("addDonation")} onAddVaccineClick={() => setSheet("addVaccine")}
               onSetVaxDate={setVaxDate} onDeleteDonation={deleteDonation} onDeleteVax={deleteVax}
-              onFullReset={fullReset} onOpenAdmin={openAdmin}
+              onFullReset={fullReset}
               onExport={exportData} onImport={importData} onOpenTerms={() => setShowTerms(true)} />
           )}
           <nav className="bg-paper border-t border-stone-200 flex px-1 pt-1 flex-shrink-0 no-print" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
@@ -253,6 +260,7 @@ export default function App() {
       {sheet === "addVaccine" && <AddVaccineSheet onClose={() => setSheet(null)} onAdd={addVaccine} />}
       {showTerms && <TermsSheet onClose={() => setShowTerms(false)} />}
       {sheet?.startsWith("plan:") && <AddPlanSheet initialType={sheet.split(":")[1]} onClose={() => setSheet(null)} onAdd={addPlan} />}
+    </PlacesContext.Provider>
     </LangContext.Provider>
   );
 }

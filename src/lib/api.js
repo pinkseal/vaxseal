@@ -1,8 +1,8 @@
-// Client for the two serverless endpoints in /api.
+// Client for the serverless endpoints in /api (recommendations, places, itks).
 // Both degrade gracefully: when /api is missing (e.g. `vite dev`) the admin
 // panel works in a local, single-browser mode and ITKS falls back to static data.
 
-const LOCAL_KEY = "vaxseal-admin-local";
+const LOCAL_KEYS = { recommendations: "vaxseal-admin-local", places: "vaxseal-admin-places-local" };
 
 async function json(res) {
   const ct = res.headers.get("content-type") || "";
@@ -10,23 +10,35 @@ async function json(res) {
   return res.json();
 }
 
-function readLocal() {
-  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; }
+function readLocal(kind) {
+  try { return JSON.parse(localStorage.getItem(LOCAL_KEYS[kind]) || "[]"); } catch { return []; }
 }
-function writeLocal(items) {
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(items)); } catch { /* ignore */ }
+function writeLocal(kind, items) {
+  try { localStorage.setItem(LOCAL_KEYS[kind], JSON.stringify(items)); } catch { /* ignore */ }
 }
 
 // → { items, mode: "server" | "local" | "unconfigured" }
-export async function fetchRecommendations() {
+async function fetchList(kind) {
   try {
-    const res = await fetch("/api/recommendations", { headers: { accept: "application/json" } });
+    const res = await fetch(`/api/${kind}`, { headers: { accept: "application/json" } });
     const data = await json(res);
     if (res.status === 503) return { items: [], mode: "unconfigured" };
     return { items: Array.isArray(data.items) ? data.items : [], mode: "server" };
   } catch (e) {
-    return { items: readLocal(), mode: "local" };
+    return { items: readLocal(kind), mode: "local" };
   }
+}
+export const fetchRecommendations = () => fetchList("recommendations");
+export const fetchPlaceOverrides = () => fetchList("places");
+
+async function post(kind, body, password) {
+  const res = await fetch(`/api/${kind}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${password}` },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${body.action} failed: ${res.status}`);
+  return (await res.json()).items;
 }
 
 export async function adminVerify(password, mode) {
@@ -39,38 +51,29 @@ export async function adminVerify(password, mode) {
   return res.ok;
 }
 
-export async function adminSave(item, password, mode) {
-  if (mode === "local") {
-    const items = readLocal();
-    const next = item.id && items.some(x => x.id === item.id)
-      ? items.map(x => x.id === item.id ? { ...x, ...item, updatedAt: new Date().toISOString() } : x)
-      : [{ ...item, id: item.id || `loc-${Date.now()}`, createdAt: new Date().toISOString() }, ...items];
-    writeLocal(next);
-    return next;
-  }
-  const res = await fetch("/api/recommendations", {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${password}` },
-    body: JSON.stringify({ action: "upsert", item }),
-  });
-  if (!res.ok) throw new Error(`save failed: ${res.status}`);
-  return (await res.json()).items;
+function saveLocal(kind, item, makeId) {
+  const items = readLocal(kind);
+  const now = new Date().toISOString();
+  const next = item.id && items.some(x => x.id === item.id)
+    ? items.map(x => x.id === item.id ? { ...x, ...item, updatedAt: now } : x)
+    : [{ ...item, id: item.id || makeId(), createdAt: now, updatedAt: now }, ...items];
+  writeLocal(kind, next);
+  return next;
+}
+function deleteLocal(kind, id) {
+  const next = readLocal(kind).filter(x => x.id !== id);
+  writeLocal(kind, next);
+  return next;
 }
 
-export async function adminDelete(id, password, mode) {
-  if (mode === "local") {
-    const next = readLocal().filter(x => x.id !== id);
-    writeLocal(next);
-    return next;
-  }
-  const res = await fetch("/api/recommendations", {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${password}` },
-    body: JSON.stringify({ action: "delete", id }),
-  });
-  if (!res.ok) throw new Error(`delete failed: ${res.status}`);
-  return (await res.json()).items;
-}
+export const adminSave = (item, password, mode) =>
+  mode === "local" ? saveLocal("recommendations", item, () => `loc-${Date.now()}`) : post("recommendations", { action: "upsert", item }, password);
+export const adminDelete = (id, password, mode) =>
+  mode === "local" ? deleteLocal("recommendations", id) : post("recommendations", { action: "delete", id }, password);
+export const adminSavePlace = (item, password, mode) =>
+  mode === "local" ? saveLocal("places", item, () => `custom-${Date.now()}`) : post("places", { action: "upsert", item }, password);
+export const adminDeletePlace = (id, password, mode) =>
+  mode === "local" ? deleteLocal("places", id) : post("places", { action: "delete", id }, password);
 
 // → { items: [{ id, title, date, text, url }], live: boolean }
 export async function fetchItks() {

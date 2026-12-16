@@ -5,6 +5,8 @@ const T = (ru, en, sr) => ({ ru, en, sr });
 
 export const UI = {
   appName: T("VaxSeal", "VaxSeal", "VaxSeal"),
+  partnersTitle: T("Партнёры проекта", "Project partners", "Partneri projekta"),
+  aboutLine: T("Журнал прививок и донорства в Сербии. Бесплатно и без регистрации.", "Vaccination and blood donation logbook for Serbia. Free, no sign-up.", "Dnevnik vakcina i davanja krvi u Srbiji. Besplatno, bez registracije."),
   loading: T("Загрузка…", "Loading…", "Učitavanje…"),
 
   // Welcome & onboarding
@@ -259,6 +261,28 @@ export const UI = {
   noEntries: T("Записей пока нет.", "No entries yet.", "Još nema zapisa."),
   errorSaving: T("Не удалось сохранить", "Couldn't save", "Čuvanje nije uspelo"),
   // Backup
+  srcDoctor: T("Врач", "Doctor", "Lekar"),
+  srcPartner: T("Партнёр", "Partner", "Partner"),
+  adminTabRecs: T("Рекомендации", "Recommendations", "Preporuke"),
+  adminTabPlaces: T("Пункты и графики", "Places & hours", "Punktovi i radno vreme"),
+  newPlace: T("Добавить пункт", "Add a place", "Dodaj punkt"),
+  editPlace: T("Редактировать пункт", "Edit place", "Izmeni punkt"),
+  placeName: T("Название", "Name", "Naziv"),
+  addressField: T("Адрес", "Address", "Adresa"),
+  hoursField: T("График работы", "Opening hours", "Radno vreme"),
+  noteField: T("Описание и рекомендации", "Description and advice", "Opis i preporuke"),
+  phoneField: T("Телефон", "Phone", "Telefon"),
+  websiteField: T("Сайт", "Website", "Sajt"),
+  mapsQueryField: T("Запрос для Google Maps (необязательно)", "Google Maps search text (optional)", "Tekst za Google Maps (opciono)"),
+  infoSource: T("Кто сообщил информацию", "Who gave this information", "Ko je dao informaciju"),
+  hidePlace: T("Скрыть из приложения", "Hide from the app", "Sakrij iz aplikacije"),
+  hiddenBadge: T("скрыт", "hidden", "skriven"),
+  editedBadge: T("изменён", "edited", "izmenjen"),
+  customBadge: T("добавлен", "added", "dodat"),
+  resetPlace: T("Вернуть исходные данные", "Restore original data", "Vrati prvobitne podatke"),
+  resetPlaceConfirm: T("Убрать все правки этого пункта и вернуть исходные данные?", "Remove all edits to this place and restore the original data?", "Ukloniti sve izmene i vratiti prvobitne podatke?"),
+  placeNameRequired: T("Укажи название хотя бы на одном языке", "Enter a name in at least one language", "Unesi naziv bar na jednom jeziku"),
+  updatedOn: T("Обновлено", "Updated", "Ažurirano"),
   backupTitle: T("Резервная копия", "Backup", "Rezervna kopija"),
   backupHint: T("Данные хранятся только в этом браузере. Сохрани файл, чтобы восстановить журнал после очистки браузера или на новом телефоне.", "Your data lives only in this browser. Save a file to restore your logbook after clearing the browser or on a new phone.", "Podaci su samo u ovom pregledaču. Sačuvaj fajl da vratiš dnevnik posle brisanja pregledača ili na novom telefonu."),
   exportData: T("Скачать копию", "Download backup", "Preuzmi kopiju"),

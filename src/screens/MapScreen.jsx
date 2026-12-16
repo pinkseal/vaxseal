@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLang, tx, LangToggle } from "../lib/i18n.jsx";
 import { activeRecs } from "../lib/api.js";
-import { PLACES, CITIES, mapsLink } from "../data/places.js";
+import { CITIES, mapsLink } from "../data/places.js";
+import { usePlaces } from "../lib/places.jsx";
 import { ScreenHeader, Chip, Icon, ExtLink } from "../components/ui.jsx";
+import { PlaceUpdated } from "../components/content.jsx";
 
 const COLORS = { donation: "#c8302a", mobile: "#e0782a", vaccination: "#0f8a88" };
 const GOOGLE_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
@@ -98,6 +100,7 @@ export default function MapScreen({ basic, recItems, filter = "all", onFilterCha
   const mapRef = useRef(null);
   const [mapReady, setMapReady] = useState(0);
 
+  const basePlaces = usePlaces();
   // Admin-published mobile points join the built-in list (only those with coordinates go on the map).
   const points = useMemo(() => {
     const adminPoints = activeRecs(recItems, { category: "mobile" }).map(r => {
@@ -109,8 +112,8 @@ export default function MapScreen({ basic, recItems, filter = "all", onFilterCha
         mapsQuery: hasPos ? `${r.lat},${r.lng}` : `${r.place || ""} ${r.city || ""}`.trim(),
       };
     }).filter(p => p.mapsQuery);
-    return [...PLACES, ...adminPoints];
-  }, [recItems]);
+    return [...basePlaces, ...adminPoints];
+  }, [recItems, basePlaces]);
 
   const list = points
     .filter(p => filter === "all" ? true : filter === "donation" ? (p.kind === "donation" || p.kind === "mobile") : p.kind === filter)
@@ -198,6 +201,7 @@ export default function MapScreen({ basic, recItems, filter = "all", onFilterCha
               <div className="text-[14px] font-semibold mt-1">{tx(p.name, lang)}</div>
               {(p.address || p.hours) && <div className="text-[13px] text-stone-500">{[p.address, tx(p.hours, lang)].filter(Boolean).join(" · ")}</div>}
               {on && p.note && <div className="text-[13px] text-stone-700 mt-1">{tx(p.note, lang)}</div>}
+              <PlaceUpdated place={p} className="mt-1" />
               <div className="flex gap-4 mt-2 text-[13px]" onClick={e => e.stopPropagation()}>
                 <ExtLink href={mapsLink(p.mapsQuery)} className="text-stone-700">{t.route}</ExtLink>
                 {p.phone && <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="text-stone-700 inline-flex items-center gap-1"><Icon name="phone" className="w-3.5 h-3.5" />{p.phone}</a>}
