@@ -16,9 +16,24 @@ function decode(s) {
 }
 const text = html => decode(html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 
-const RELEVANT = /(крв|krv|давањ|davanj|пункт|punkt|акциј|akcij|бус|bus)/i;
+// Collection drives and new points; skips receptions, awards and other news.
+const RELEVANT = /(пункт|punkt|акциј|akcij|давањ[аеу] крви|davanj[aeu] krvi|аутобус|autobus|терен|teren)/i;
 const LAYOUT = /(menu|header|footer|nav|content|main|wrapper|container|sidebar|slider|modal|logo|search|social|facebook|fb-)/i;
 const DATE = /(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})\.?/;
+const MONTHS = ["јануар","фебруар","март","април","мај","јун","јул","август","септембар","октобар","новембар","децембар"];
+const MONTHS_LAT = ["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
+const DATE_WORDS = new RegExp(`(\\d{1,2})\\.\\s*(${[...MONTHS, ...MONTHS_LAT].join("|")})[а-яa-z]*\\s+(\\d{4})\\.?`, "i");
+
+function findDate(s) {
+  const w = s.match(DATE_WORDS);
+  if (w) {
+    const name = w[2].toLowerCase();
+    const idx = Math.max(MONTHS.indexOf(name), MONTHS_LAT.indexOf(name));
+    return { match: w[0], value: `${w[1].padStart(2, "0")}.${String(idx + 1).padStart(2, "0")}.${w[3]}` };
+  }
+  const d = s.match(DATE);
+  return d ? { match: d[0], value: `${d[1].padStart(2, "0")}.${d[2].padStart(2, "0")}.${d[3]}` } : null;
+}
 
 function excerpt(s, max = 280) {
   if (s.length <= max) return s;
@@ -45,13 +60,13 @@ export function parseItks(rawHtml) {
     const title = heading ? text(heading[1]) : "";
     const body = text(seg.replace(/^[^>]*>/, ""));
     if (!title || title.length < 4 || !RELEVANT.test(body)) continue;
-    const dm = body.match(DATE);
-    const rest = body.replace(title, "").replace(DATE, "").trim();
+    const dt = findDate(body);
+    const rest = body.replace(title, "").replace(dt ? dt.match : "", "").trim();
     seen.add(id);
     items.push({
       id,
       title,
-      date: dm ? `${dm[1].padStart(2, "0")}.${dm[2].padStart(2, "0")}.${dm[3]}` : "",
+      date: dt ? dt.value : "",
       text: excerpt(rest),
       url: `${SOURCE}#${id}`,
     });
