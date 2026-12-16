@@ -3,6 +3,7 @@ import { useLang, LangToggle } from "../lib/i18n.jsx";
 import { BLOOD_GROUPS } from "../data/donation.js";
 import { CITIES, cityName } from "../data/places.js";
 import { Button, Chip, Field, inputCls, Icon } from "../components/ui.jsx";
+import { BrandMark, Logo, PartnersStrip } from "../components/brand.jsx";
 
 export function WelcomeScreen({ onStart, onOpenTerms, onImport }) {
   const { t } = useLang();
@@ -10,13 +11,11 @@ export function WelcomeScreen({ onStart, onOpenTerms, onImport }) {
   return (
     <div className="min-h-[100dvh] bg-paper flex flex-col max-w-md mx-auto px-6 pt-6 pb-8">
       <div className="flex justify-between items-center">
-        <span className="font-serif text-[17px] font-semibold tracking-tight">{t.appName}</span>
+        <BrandMark />
         <LangToggle />
       </div>
       <div className="flex-1 flex flex-col justify-center py-10">
-        <div className="w-14 h-14 rounded-lg bg-pine-700 text-white flex items-center justify-center mb-8">
-          <Icon name="drop" className="w-8 h-8" strokeWidth={1.5} />
-        </div>
+        <Logo size={112} className="-ml-2 mb-6" />
         <div className="label mb-3">{t.welcomeKicker}</div>
         <h1 className="font-serif text-[34px] leading-[1.1] font-semibold text-ink mb-4">{t.welcomeTitle}</h1>
         <p className="text-[16px] text-stone-600 leading-relaxed">{t.welcomeLine1}</p>
@@ -29,6 +28,7 @@ export function WelcomeScreen({ onStart, onOpenTerms, onImport }) {
       <button onClick={() => fileRef.current?.click()} className="text-[13px] text-pine-700 mt-3 self-center inline-flex items-center gap-1"><Icon name="upload" className="w-4 h-4" />{t.restoreFromFile}</button>
       <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" aria-hidden="true" tabIndex={-1}
         onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; onImport(f); }} />
+      <PartnersStrip className="mt-6 pt-5 border-t border-stone-200" />
     </div>
   );
 }

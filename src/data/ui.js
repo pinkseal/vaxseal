@@ -5,6 +5,8 @@ const T = (ru, en, sr) => ({ ru, en, sr });
 
 export const UI = {
   appName: T("VaxSeal", "VaxSeal", "VaxSeal"),
+  partnersTitle: T("Партнёры проекта", "Project partners", "Partneri projekta"),
+  aboutLine: T("Журнал прививок и донорства в Сербии. Бесплатно и без регистрации.", "Vaccination and blood donation logbook for Serbia. Free, no sign-up.", "Dnevnik vakcina i davanja krvi u Srbiji. Besplatno, bez registracije."),
   loading: T("Загрузка…", "Loading…", "Učitavanje…"),
 
   // Welcome & onboarding

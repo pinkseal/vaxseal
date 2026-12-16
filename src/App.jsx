@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/react";
 import { useState, useEffect } from "react";
 import { store } from "./lib/store.js";
 import { LangContext, buildDict, detectLang, LANGS } from "./lib/i18n.jsx";
@@ -192,7 +191,7 @@ export default function App() {
   const ctx = { lang, t, setLang };
 
   if (!loaded) {
-    return <div className="min-h-[100dvh] bg-paper flex items-center justify-center text-blood-600"><Icon name="drop" className="w-8 h-8 animate-pulse" /></div>;
+    return <div className="min-h-[100dvh] bg-paper flex items-center justify-center text-blood-600"><img src="/logo.png" alt="" width={64} height={64} className="animate-pulse" /></div>;
   }
 
   const nav = [
@@ -204,7 +203,6 @@ export default function App() {
 
   return (
     <LangContext.Provider value={ctx}>
-      <Analytics />
       {screen === "welcome" && <WelcomeScreen onStart={() => setScreen("basic")} onOpenTerms={() => setShowTerms(true)} onImport={importData} />}
       {screen === "basic" && <BasicScreen data={basic} onChange={setBasic} onBack={() => setScreen("welcome")} onNext={() => { setScreen("app"); setMainTab("donation"); }} />}
       {screen === "quiz" && (

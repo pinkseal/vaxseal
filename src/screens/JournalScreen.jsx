@@ -4,6 +4,7 @@ import { donationStatus } from "../lib/health.js";
 import { BLOOD_GROUPS, RED_CELL_CAN_GIVE_TO } from "../data/donation.js";
 import { chronicConditionsData, vaccinesData } from "../data/vaccines.js";
 import { CITIES, cityName } from "../data/places.js";
+import { AboutCard } from "../components/brand.jsx";
 import { Card, SectionLabel, Button, Icon, Chip, inputCls, formatDate } from "../components/ui.jsx";
 
 export default function JournalScreen({ basic, onChange, vaxRecords, donationRecords, onAddDonationClick, onAddVaccineClick, onSetVaxDate, onDeleteDonation, onDeleteVax, onFullReset, onOpenAdmin, onExport, onImport, onOpenTerms }) {
@@ -168,6 +169,7 @@ export default function JournalScreen({ basic, onChange, vaxRecords, donationRec
             <Button variant="outline" onClick={() => window.print()}><Icon name="print" className="w-4 h-4" />{t.printCard}</Button>
             <button onClick={() => { if (window.confirm(t.resetConfirm)) onFullReset(); }} className="text-[13px] text-blood-600 py-2">{t.resetBtn}</button>
           </div>
+          <div className="no-print"><AboutCard /></div>
           <p className="text-[12px] text-stone-500 text-center">{t.disclaimer}</p>
           <button onClick={onOpenTerms} className="text-[12px] text-pine-700 underline underline-offset-2 self-center no-print">{t.termsTitle}</button>
           <button onClick={onOpenAdmin} className="text-[12px] text-stone-400 hover:text-stone-700 inline-flex items-center gap-1 self-center no-print"><Icon name="lock" className="w-3.5 h-3.5" />{t.adminLink}</button>
