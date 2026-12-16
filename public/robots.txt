@@ -1,0 +1,6 @@
+# Search engines and AI assistants are welcome to read and cite the public pages.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://vaxseal.vercel.app/sitemap.xml
