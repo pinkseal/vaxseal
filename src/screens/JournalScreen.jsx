@@ -7,7 +7,7 @@ import { CITIES, cityName } from "../data/places.js";
 import { AboutCard } from "../components/brand.jsx";
 import { Card, SectionLabel, Button, Icon, Chip, inputCls, formatDate } from "../components/ui.jsx";
 
-export default function JournalScreen({ basic, onChange, vaxRecords, donationRecords, onAddDonationClick, onAddVaccineClick, onSetVaxDate, onDeleteDonation, onDeleteVax, onFullReset, onOpenAdmin, onExport, onImport, onOpenTerms }) {
+export default function JournalScreen({ basic, onChange, vaxRecords, donationRecords, onAddDonationClick, onAddVaccineClick, onSetVaxDate, onDeleteDonation, onDeleteVax, onFullReset, onExport, onImport, onOpenTerms }) {
   const { t, lang } = useLang();
   const [editBlood, setEditBlood] = useState(false);
   const [editingDate, setEditingDate] = useState(null);
@@ -172,7 +172,6 @@ export default function JournalScreen({ basic, onChange, vaxRecords, donationRec
           <div className="no-print"><AboutCard /></div>
           <p className="text-[12px] text-stone-500 text-center">{t.disclaimer}</p>
           <button onClick={onOpenTerms} className="text-[12px] text-pine-700 underline underline-offset-2 self-center no-print">{t.termsTitle}</button>
-          <button onClick={onOpenAdmin} className="text-[12px] text-stone-400 hover:text-stone-700 inline-flex items-center gap-1 self-center no-print"><Icon name="lock" className="w-3.5 h-3.5" />{t.adminLink}</button>
         </div>
       </div>
     </div>

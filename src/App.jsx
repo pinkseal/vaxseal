@@ -181,7 +181,6 @@ export default function App() {
   };
 
   const openMap = filter => { setMapFilter(filter || "all"); setMapCity(basic.city); setMainTab("map"); };
-  const openAdmin = () => { setScreen("admin"); if (typeof window !== "undefined") window.location.hash = "admin"; };
   const exitAdmin = () => {
     if (typeof window !== "undefined") history.replaceState(null, "", window.location.pathname + window.location.search);
     setScreen(basic.age ? "app" : "welcome");
@@ -229,7 +228,7 @@ export default function App() {
             <JournalScreen basic={basic} onChange={setBasic} vaxRecords={vaxRecords} donationRecords={donationRecords}
               onAddDonationClick={() => setSheet("addDonation")} onAddVaccineClick={() => setSheet("addVaccine")}
               onSetVaxDate={setVaxDate} onDeleteDonation={deleteDonation} onDeleteVax={deleteVax}
-              onFullReset={fullReset} onOpenAdmin={openAdmin}
+              onFullReset={fullReset}
               onExport={exportData} onImport={importData} onOpenTerms={() => setShowTerms(true)} />
           )}
           <nav className="bg-paper border-t border-stone-200 flex px-1 pt-1 flex-shrink-0 no-print" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
