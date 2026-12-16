@@ -3,7 +3,7 @@
 // Practical, not legal advice: rules change, so every block ends with "check".
 
 export const donationImmigrants = {
-  title: { ru: "Если ты иностранец", en: "If you're a foreigner" },
+  title: { ru: "Иностранным гражданам", en: "For foreign nationals" },
   withPermit: {
     label: { ru: "С ВНЖ (боравак)", en: "With a residence permit (boravak)" },
     items: [
@@ -34,7 +34,7 @@ export const donationImmigrants = {
 };
 
 export const vaccinationImmigrants = {
-  title: { ru: "Прививки для иностранцев", en: "Vaccines for foreigners" },
+  title: { ru: "Иностранным гражданам", en: "For foreign nationals" },
   withPermit: {
     label: { ru: "С ВНЖ и страховкой", en: "With a permit and health insurance" },
     items: [

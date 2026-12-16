@@ -28,6 +28,7 @@ export default function App() {
   const [screen, setScreen] = useState("welcome"); // welcome | basic | app | quiz | admin
   const [mainTab, setMainTab] = useState("donation");
   const [mapFilter, setMapFilter] = useState("all");
+  const [mapCity, setMapCity] = useState("");
   const [sheet, setSheet] = useState(null); // addDonation | addVaccine | plan:donation | plan:vaccine
 
   const [basic, setBasic] = useState(emptyBasic);
@@ -139,7 +140,7 @@ export default function App() {
     setScreen("welcome"); setMainTab("donation");
     setBasic(emptyBasic); setVaxQuizDone(false);
     setDone([]); setDontKnow([]); setNotDone([]); setDoneDynamic([]);
-    setVaxRecords([]); setDonationRecords([]); setPlans([]);
+    setVaxRecords([]); setDonationRecords([]); setPlans([]); setMapCity(""); setMapFilter("all");
     Object.values(K).filter(k => k !== K.lang).forEach(k => store.remove(k));
   };
 
@@ -180,7 +181,7 @@ export default function App() {
     window.alert(t.importOk);
   };
 
-  const openMap = filter => { setMapFilter(filter || "all"); setMainTab("map"); };
+  const openMap = filter => { setMapFilter(filter || "all"); setMapCity(basic.city); setMainTab("map"); };
   const openAdmin = () => { setScreen("admin"); if (typeof window !== "undefined") window.location.hash = "admin"; };
   const exitAdmin = () => {
     if (typeof window !== "undefined") history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -225,7 +226,7 @@ export default function App() {
               plans={plans} onPlan={() => setSheet("plan:vaccine")} onCompletePlan={completePlan} onDeletePlan={deletePlan}
               recItems={recItems} onOpenMap={openMap} />
           )}
-          {mainTab === "map" && <MapScreen basic={basic} recItems={recItems} initialFilter={mapFilter} />}
+          {mainTab === "map" && <MapScreen basic={basic} recItems={recItems} filter={mapFilter} onFilterChange={setMapFilter} city={mapCity} onCityChange={setMapCity} />}
           {mainTab === "card" && (
             <JournalScreen basic={basic} onChange={setBasic} vaxRecords={vaxRecords} donationRecords={donationRecords}
               onAddDonationClick={() => setSheet("addDonation")} onAddVaccineClick={() => setSheet("addVaccine")}
@@ -238,7 +239,7 @@ export default function App() {
               const active = mainTab === tab.id;
               const color = "text-pine-700";
               return (
-                <button key={tab.id} onClick={() => { setMainTab(tab.id); if (tab.id === "map") setMapFilter("all"); }} aria-current={active ? "page" : undefined}
+                <button key={tab.id} onClick={() => setMainTab(tab.id)} aria-current={active ? "page" : undefined}
                   className={`flex-1 flex flex-col items-center gap-0.5 py-1.5 transition-colors ${active ? color : "text-stone-400 hover:text-stone-700"}`}>
                   <Icon name={tab.icon} className="w-[22px] h-[22px]" strokeWidth={active ? 2 : 1.6} />
                   <span className={`text-[11px] ${active ? "font-semibold" : "font-medium"}`}>{tab.label}</span>

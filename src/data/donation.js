@@ -12,7 +12,7 @@ export const RULES_SOURCE = {
 };
 
 export const donationIntro = {
-  ru: "В Сербии кровь сдают бесплатно и добровольно. Одна донация — около 450 мл — помогает до трёх пациентов. Вот всё, что нужно знать перед первым визитом.",
+  ru: "В Сербии кровь сдают бесплатно и добровольно. Одна донация — около 450 мл — помогает до трёх пациентов. Ниже собрано, что важно знать перед первым визитом.",
   en: "Blood donation in Serbia is voluntary and unpaid. One donation, about 450 ml, can help up to three patients. Here is what to know before your first visit.",
   sr: "Davanje krvi u Srbiji je dobrovoljno i neplaćeno. Jedno davanje, oko 450 ml, može da pomogne do tri pacijenta. Evo šta treba da znaš pre prve posete.",
 };
@@ -34,11 +34,11 @@ export const DONATION_INTERVAL_MONTHS = { male: 3, female: 4 };
 export const howToSteps = [
   {
     title: { ru: "Проверь базовые условия", en: "Check the basic criteria", sr: "Proveri osnovne uslove" },
-    text: { ru: "18–65 лет, от 50 кг, хорошее самочувствие. Посмотри список медотводов ниже: в Сербии он строже, чем во многих странах.", en: "Aged 18–65, 50 kg or more, feeling well. Read the deferral list below: Serbian rules are stricter than in many countries.", sr: "18–65 godina, najmanje 50 kg, dobro opšte stanje. Pogledaj listu odbijanja ispod." },
+    text: { ru: "18–65 лет, от 50 кг, хорошее самочувствие. Изучи перечень медотводов во вкладке «Медотводы»: некоторые пункты строже, чем ты можешь ожидать.", en: "Aged 18–65, 50 kg or more, feeling well. Read the deferral list below: Serbian rules are stricter than in many countries.", sr: "18–65 godina, najmanje 50 kg, dobro opšte stanje. Pogledaj listu odbijanja ispod." },
   },
   {
     title: { ru: "Выбери пункт", en: "Pick a place", sr: "Izaberi mesto" },
-    text: { ru: "Стационарные центры: Институт за трансфузију крви Србије (Белград, Светог Саве 39), Завод за трансфузију крви Војводине (Нови-Сад), Завод в Нише. Плюс мобильные акции и пункт в ТЦ Ušće — смотри «Мобильные пункты» и карту.", en: "Permanent centres: the Blood Transfusion Institute of Serbia (Belgrade, Svetog Save 39), the Vojvodina Blood Transfusion Institute (Novi Sad) and the institute in Niš. There are also mobile drives and a point in Ušće mall: see Mobile points and the map.", sr: "Stalni centri: Institut za transfuziju krvi Srbije (Beograd, Svetog Save 39), Zavod za transfuziju krvi Vojvodine (Novi Sad), Zavod u Nišu. Tu su i mobilne akcije i punkt u TC Ušće — vidi „Mobilni punktovi” i mapu." },
+    text: { ru: "Стационарные центры: Институт за трансфузију крви Србије (Белград, Светог Саве 39), Завод за трансфузију крви Војводине (Нови-Сад), Завод в Нише. Кроме того, работают мобильные акции и пункт в ТЦ Ušće: смотри вкладку «Мобильные пункты» и карту.", en: "Permanent centres: the Blood Transfusion Institute of Serbia (Belgrade, Svetog Save 39), the Vojvodina Blood Transfusion Institute (Novi Sad) and the institute in Niš. There are also mobile drives and a point in Ušće mall: see Mobile points and the map.", sr: "Stalni centri: Institut za transfuziju krvi Srbije (Beograd, Svetog Save 39), Zavod za transfuziju krvi Vojvodine (Novi Sad), Zavod u Nišu. Tu su i mobilne akcije i punkt u TC Ušće — vidi „Mobilni punktovi” i mapu." },
   },
   {
     title: { ru: "Возьми документы", en: "Bring documents", sr: "Ponesi dokumenta" },
@@ -46,7 +46,7 @@ export const howToSteps = [
   },
   {
     title: { ru: "Приходи утром после лёгкого завтрака", en: "Come in the morning after a light breakfast", sr: "Dođi ujutru posle laganog doručka" },
-    text: { ru: "Натощак сдавать нельзя. Заполнишь анкету, пройдёшь короткий осмотр врача и тест гемоглобина из пальца.", en: "Never donate on an empty stomach. You'll fill in a questionnaire, see a doctor briefly and have a finger-prick haemoglobin test.", sr: "Ne dolazi našte. Popunićeš upitnik, proći kratak lekarski pregled i test hemoglobina iz prsta." },
+    text: { ru: "Натощак сдавать нельзя. На месте заполнишь анкету, пройдёшь короткий осмотр у врача и анализ на гемоглобин из пальца.", en: "Never donate on an empty stomach. You'll fill in a questionnaire, see a doctor briefly and have a finger-prick haemoglobin test.", sr: "Ne dolazi našte. Popunićeš upitnik, proći kratak lekarski pregled i test hemoglobina iz prsta." },
   },
   {
     title: { ru: "Получи справку и книжку донора", en: "Get your certificate and donor card", sr: "Uzmi potvrdu i knjižicu davaoca" },
@@ -65,7 +65,7 @@ export const beforeTips = [
 ];
 
 export const afterTips = [
-  { ru: "Посиди 15–20 минут, перекуси — в пункте дают воду и бутерброд.", en: "Rest for 15–20 minutes and have a snack: water and a sandwich are provided.", sr: "Odmori 15–20 minuta i prezalogaj — dobićeš vodu i sendvič." },
+  { ru: "Посиди 15–20 минут и перекуси: в пункте дают воду и бутерброд.", en: "Rest for 15–20 minutes and have a snack: water and a sandwich are provided.", sr: "Odmori 15–20 minuta i prezalogaj — dobićeš vodu i sendvič." },
   { ru: "Повязку не снимай 2 часа, руку не нагружай.", en: "Keep the bandage on for 2 hours and don't load the arm.", sr: "Zavoj skini posle 2 sata, ne opterećuj ruku." },
   { ru: "В течение дня пей на 1–1,5 л больше обычного.", en: "Drink 1–1.5 litres more than usual that day.", sr: "Tog dana popij 1–1,5 l tečnosti više nego inače." },
   { ru: "Не кури 2 часа, без алкоголя 8 часов, без спорта и тяжёлой работы до конца дня.", en: "No smoking for 2 hours, no alcohol for 8 hours, no sport or heavy work for the rest of the day.", sr: "Ne puši 2 sata, bez alkohola 8 sati, bez sporta i teškog rada do kraja dana." },

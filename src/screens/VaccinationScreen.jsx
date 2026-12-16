@@ -7,6 +7,7 @@ import { vaccinationPhrases, phraseTips } from "../data/phrases.js";
 import { PLACES, cityName, mapsLink } from "../data/places.js";
 import { PhrasesSheet, ImmigrantBlock, NewsFeed } from "../components/content.jsx";
 import { PlanCard } from "../components/forms.jsx";
+import { adultBoosters, adultNoRecordsText, ADULT_SOURCE } from "../data/adultBoosters.js";
 import { Card, SectionLabel, Tabs, ScreenHeader, Button, Icon, ExtLink, RowButton, Sheet, Collapsible } from "../components/ui.jsx";
 
 function statusCfg(t) {
@@ -144,9 +145,34 @@ function EmergencySheet({ city, onClose }) {
   );
 }
 
+function AdultTab({ age }) {
+  const { t, lang } = useLang();
+  const forYou = b => (b.minAge && age >= b.minAge) || (b.maxAge && age > 0 && age <= b.maxAge);
+  return (
+    <>
+      <p className="text-[15px] leading-relaxed text-stone-700">{t.adultIntro}</p>
+      {adultBoosters.map(b => (
+        <Collapsible key={b.id} title={tx(b.name, lang)} subtitle={forYou(b) ? t.adultForYou : tx(b.who, lang)}>
+          <dl className="flex flex-col gap-3">
+            {[[t.adultWho, b.who], [t.adultSchedule, b.schedule], [t.adultWhy, b.why]].map(([k, v]) => (
+              <div key={k}><dt className="label mb-0.5">{k}</dt><dd className="text-[14px] text-stone-700 leading-relaxed">{tx(v, lang)}</dd></div>
+            ))}
+          </dl>
+        </Collapsible>
+      ))}
+      <Card tone="pine">
+        <div className="text-[14px] font-semibold mb-1">{t.adultNoRecords}</div>
+        <p className="text-[14px] text-stone-700 leading-relaxed">{tx(adultNoRecordsText, lang)}</p>
+      </Card>
+      <p className="text-[12px] text-stone-500">{t.sourceLabel}: {tx(ADULT_SOURCE, lang)}</p>
+    </>
+  );
+}
+
 export default function VaccinationScreen({ basic, vaxQuizDone, done, dontKnow, notDone, doneDynamic, onToggleDone, onStartQuiz, plans, onPlan, onCompletePlan, onDeletePlan, recItems, onOpenMap }) {
   const { t, lang } = useLang();
-  const [tab, setTab] = useState("mine");
+  const [tabState, setTab] = useState("mine");
+  const tab = tabState === "foreign" && !hasImmigrantContent(lang) ? "mine" : tabState;
   const [showEmergency, setShowEmergency] = useState(false);
   const [showPhrases, setShowPhrases] = useState(false);
   const age = Number(basic.age);
@@ -195,7 +221,10 @@ export default function VaccinationScreen({ basic, vaxQuizDone, done, dontKnow, 
           <NewsFeed items={news} accent="pine" />
         </div>
         <div className="sticky top-0 z-10">
-          <Tabs active={tab} onChange={setTab} accent="pine" tabs={[{ id: "mine", label: t.tabMyVax }, { id: "where", label: t.tabWhere }]} />
+          <Tabs active={tab} onChange={setTab} accent="pine" tabs={[
+            { id: "mine", label: t.tabMyVax }, { id: "adult", label: t.tabAdult }, { id: "where", label: t.tabWhere },
+            ...(hasImmigrantContent(lang) ? [{ id: "foreign", label: t.tabForeigners }] : []),
+          ]} />
         </div>
         <div className="px-5 py-4 flex flex-col gap-4">
           {tab === "mine" && (
@@ -215,15 +244,16 @@ export default function VaccinationScreen({ basic, vaxQuizDone, done, dontKnow, 
               )}
             </>
           )}
+          {tab === "adult" && <AdultTab age={age} />}
+          {tab === "foreign" && hasImmigrantContent(lang) && (
+            <>
+              <ImmigrantBlock data={vaccinationImmigrants} accent="pine" defaultOpen />
+              <RowButton icon="chat" accent="pine" title={t.phrasesBtn} subtitle={t.phrasesBtnHintVax} onClick={() => setShowPhrases(true)} />
+            </>
+          )}
           {tab === "where" && (
             <>
-              {hasImmigrantContent(lang) && (
-                <>
-                  <ImmigrantBlock data={vaccinationImmigrants} accent="pine" />
-                  <RowButton icon="chat" accent="pine" title={t.phrasesBtn} subtitle={t.phrasesBtnHintVax} onClick={() => setShowPhrases(true)} />
-                </>
-              )}
-              <Collapsible title={`${t.whereTitle} — ${cityName(basic.city, lang)}`} subtitle={t.whereHint}>
+              <Collapsible defaultOpen title={`${t.whereTitle} — ${cityName(basic.city, lang)}`} subtitle={t.whereHint}>
                 <div className="flex flex-col gap-2">
                   {places.map(c => (
                     <div key={c.id} className="border border-stone-200 rounded-lg p-3.5">

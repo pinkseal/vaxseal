@@ -49,13 +49,13 @@ export function PhrasesSheet({ title, groups, tips, onClose }) {
 }
 
 // ── "If you're a foreigner" block (RU / EN only) ──
-export function ImmigrantBlock({ data, accent = "blood" }) {
+export function ImmigrantBlock({ data, accent = "blood", defaultOpen = false }) {
   const { t, lang } = useLang();
   const tabs = [data.withPermit, data.permitNoInsurance, data.withoutPermit].filter(Boolean);
   const [active, setActive] = useState(0);
   const cur = tabs[active];
   return (
-    <Collapsible tone={accent === "blood" ? "blood" : "pine"} title={tx(data.title, lang)}
+    <Collapsible defaultOpen={defaultOpen} tone={accent === "blood" ? "blood" : "pine"} title={tx(data.title, lang)}
       icon={<Icon name="globe" className={`w-5 h-5 flex-shrink-0 ${accent === "blood" ? "text-blood-700" : "text-pine-700"}`} />}>
       <div className="flex flex-wrap gap-1.5 mb-3">
         {tabs.map((tab, i) => (
