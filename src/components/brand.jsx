@@ -42,7 +42,7 @@ export function PartnersStrip({ className = "", compact = false }) {
 export function AboutCard() {
   const { t } = useLang();
   return (
-    <div className="bg-white border border-stone-200 rounded-lg p-4 flex flex-col gap-4">
+    <div className="border border-stone-200 rounded-lg p-4 flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <Logo size={48} />
         <div>
