@@ -21,6 +21,11 @@ const K = { lang: "vaxpack-lang", profile: "vaxpack-profile", vaccines: "vaxpack
 const emptyBasic = { age: "", city: "", gender: "", bloodGroup: "", country: "RS", chronic: {}, allergies: "", notes: "" };
 const uid = () => Date.now() + Math.floor(Math.random() * 1000);
 
+// The admin screen opens only at the secret hash set in VITE_ADMIN_HASH (without "#").
+// The value lives in Vercel env vars, not in the repo. If it is not set, admin is unreachable.
+const ADMIN_HASH = (import.meta.env.VITE_ADMIN_HASH || "").replace(/^#/, "").trim();
+const isAdminHash = () => typeof window !== "undefined" && ADMIN_HASH.length > 0 && window.location.hash === `#${ADMIN_HASH}`;
+
 export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [lang, setLangState] = useState("ru");
@@ -69,7 +74,7 @@ export default function App() {
       }
       if (r) { setVaxRecords(r.vaxRecords || []); setDonationRecords(r.donationRecords || []); }
       if (pl) setPlans(pl);
-      if (typeof window !== "undefined" && window.location.hash === "#admin") setScreen("admin");
+      if (isAdminHash()) setScreen("admin");
       setLoaded(true);
     })();
     fetchRecommendations().then(({ items, mode }) => { setRecItems(items); setRecMode(mode); });
@@ -77,7 +82,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onHash = () => { if (window.location.hash === "#admin") setScreen("admin"); };
+    const onHash = () => { if (isAdminHash()) setScreen("admin"); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
