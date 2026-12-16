@@ -4,8 +4,9 @@ import { activeRecs } from "../lib/api.js";
 import { vaccinesData, getRecommendations, emergencyCasesData, vaxAndDonation } from "../data/vaccines.js";
 import { vaccinationImmigrants } from "../data/immigrants.js";
 import { vaccinationPhrases, phraseTips } from "../data/phrases.js";
-import { PLACES, cityName, mapsLink } from "../data/places.js";
-import { PhrasesSheet, ImmigrantBlock, NewsFeed } from "../components/content.jsx";
+import { cityName, mapsLink } from "../data/places.js";
+import { usePlaces } from "../lib/places.jsx";
+import { PhrasesSheet, ImmigrantBlock, NewsFeed, PlaceUpdated } from "../components/content.jsx";
 import { PlanCard } from "../components/forms.jsx";
 import { adultBoosters, adultNoRecordsText, ADULT_SOURCE } from "../data/adultBoosters.js";
 import { Card, SectionLabel, Tabs, ScreenHeader, Button, Icon, ExtLink, RowButton, Sheet, Collapsible } from "../components/ui.jsx";
@@ -185,7 +186,8 @@ export default function VaccinationScreen({ basic, vaxQuizDone, done, dontKnow, 
   const okCount = recs.filter(r => r.status === "ok" && !isDone(r.id)).length + doneList.length;
   const vaxPlans = plans.filter(p => p.type === "vaccine");
   const news = activeRecs(recItems, { category: "vaccination", city: basic.city });
-  const places = PLACES.filter(p => p.kind === "vaccination" && p.city === basic.city);
+  const allPlaces = usePlaces();
+  const places = allPlaces.filter(p => p.kind === "vaccination" && p.city === basic.city);
 
   const group = (label, list) => list.length > 0 && (
     <section key={label}>
@@ -258,8 +260,9 @@ export default function VaccinationScreen({ basic, vaxQuizDone, done, dontKnow, 
                   {places.map(c => (
                     <div key={c.id} className="border border-stone-200 rounded-lg p-3.5">
                       <div className="text-[14px] font-semibold">{tx(c.name, lang)}</div>
-                      <div className="text-[13px] text-stone-500 mt-0.5">{c.address} · {tx(c.hours, lang)}</div>
+                      <div className="text-[13px] text-stone-500 mt-0.5">{[c.address, tx(c.hours, lang)].filter(Boolean).join(" · ")}</div>
                       <div className="text-[13px] text-stone-600 mt-1">{tx(c.note, lang)}</div>
+                      <PlaceUpdated place={c} className="mt-1" />
                       <ExtLink href={mapsLink(c.mapsQuery)} className="text-[13px] text-stone-700 mt-2">{t.route}</ExtLink>
                     </div>
                   ))}

@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { store } from "./lib/store.js";
 import { LangContext, buildDict, detectLang, LANGS } from "./lib/i18n.jsx";
-import { fetchRecommendations, fetchItks } from "./lib/api.js";
+import { fetchRecommendations, fetchPlaceOverrides, fetchItks } from "./lib/api.js";
+import { PlacesContext } from "./lib/places.jsx";
 import { UI } from "./data/ui.js";
 import { vaccinesData } from "./data/vaccines.js";
-import { normalizeCity } from "./data/places.js";
+import { normalizeCity, mergePlaces } from "./data/places.js";
 import { Icon } from "./components/ui.jsx";
 import { AddDonationSheet, AddVaccineSheet, AddPlanSheet } from "./components/forms.jsx";
 import { WelcomeScreen, BasicScreen } from "./screens/Onboarding.jsx";
@@ -52,6 +53,8 @@ export default function App() {
   const [recItems, setRecItems] = useState([]);
   const [recMode, setRecMode] = useState("server");
   const [showTerms, setShowTerms] = useState(false);
+  const [placeOverrides, setPlaceOverrides] = useState([]);
+  const places = useMemo(() => mergePlaces(placeOverrides), [placeOverrides]);
   const [itks, setItks] = useState({ items: [], live: false, loading: true });
 
   const setLang = l => { setLangState(l); if (loaded) store.set(K.lang, l); };
@@ -78,6 +81,7 @@ export default function App() {
       setLoaded(true);
     })();
     fetchRecommendations().then(({ items, mode }) => { setRecItems(items); setRecMode(mode); });
+    fetchPlaceOverrides().then(({ items }) => setPlaceOverrides(items));
     fetchItks().then(res => setItks({ ...res, loading: false }));
   }, []);
 
@@ -207,6 +211,7 @@ export default function App() {
 
   return (
     <LangContext.Provider value={ctx}>
+    <PlacesContext.Provider value={places}>
       {screen === "welcome" && <WelcomeScreen onStart={() => setScreen("basic")} onOpenTerms={() => setShowTerms(true)} onImport={importData} />}
       {screen === "basic" && <BasicScreen data={basic} onChange={setBasic} onBack={() => setScreen("welcome")} onNext={() => { setScreen("app"); setMainTab("donation"); }} />}
       {screen === "quiz" && (
@@ -214,7 +219,7 @@ export default function App() {
           onChange={{ setDone: setQuizDone, setDk: setQuizDk, setNot: setQuizNot }}
           onFinish={finishQuiz} onBack={() => setScreen("app")} />
       )}
-      {screen === "admin" && <AdminScreen recMode={recMode} recItems={recItems} onItemsChange={setRecItems} onExit={exitAdmin} />}
+      {screen === "admin" && <AdminScreen recMode={recMode} recItems={recItems} onItemsChange={setRecItems} places={places} placeOverrides={placeOverrides} onPlacesChange={setPlaceOverrides} onExit={exitAdmin} />}
       {screen === "app" && (
         <div className="flex flex-col max-w-md mx-auto bg-paper overflow-hidden print-full md:border-x md:border-stone-200" style={{ height: "100dvh" }}>
           {mainTab === "donation" && (
@@ -255,6 +260,7 @@ export default function App() {
       {sheet === "addVaccine" && <AddVaccineSheet onClose={() => setSheet(null)} onAdd={addVaccine} />}
       {showTerms && <TermsSheet onClose={() => setShowTerms(false)} />}
       {sheet?.startsWith("plan:") && <AddPlanSheet initialType={sheet.split(":")[1]} onClose={() => setSheet(null)} onAdd={addPlan} />}
+    </PlacesContext.Provider>
     </LangContext.Provider>
   );
 }

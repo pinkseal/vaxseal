@@ -75,7 +75,7 @@ export function ImmigrantBlock({ data, accent = "blood", defaultOpen = false }) 
 }
 
 // ── Admin-published advice ──
-const SOURCE_KEY = { redcross: "srcRedCross", domzdravlja: "srcDomZdravlja", institute: "srcInstitute", itks: "srcItks", other: "srcOther" };
+export const SOURCE_KEY = { redcross: "srcRedCross", domzdravlja: "srcDomZdravlja", institute: "srcInstitute", itks: "srcItks", doctor: "srcDoctor", partner: "srcPartner", other: "srcOther" };
 
 export function NewsItem({ r }) {
   const { t, lang } = useLang();
@@ -124,4 +124,12 @@ export function TermsSheet({ onClose }) {
       <p className="text-[12px] text-stone-500">{formatDate(TERMS_UPDATED, lang)}</p>
     </Sheet>
   );
+}
+
+// "Updated 16 Dec 2026 · Red Cross" under a place that the admin has corrected.
+export function PlaceUpdated({ place, className = "" }) {
+  const { t, lang } = useLang();
+  if (!place?.edited || !place.updatedAt) return null;
+  const who = place.sourceName || (place.source ? t[SOURCE_KEY[place.source] || "srcOther"] : "");
+  return <div className={`text-[12px] text-stone-400 ${className}`}>{t.updatedOn} {formatDate(place.updatedAt.slice(0, 10), lang)}{who ? ` · ${who}` : ""}</div>;
 }

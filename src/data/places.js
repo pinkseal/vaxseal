@@ -96,3 +96,28 @@ export const PLACES = [
 ];
 
 export const mapsLink = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
+// Apply admin corrections (from /api/places) to the built-in list.
+// An override with a built-in id replaces that place's non-empty fields;
+// hidden: true removes the place; any other id is a new place.
+const hasText = v => v && typeof v === "object" ? Object.values(v).some(x => typeof x === "string" && x.trim()) : Boolean(v);
+export function mergePlaces(overrides = []) {
+  const byId = new Map(overrides.map(o => [o.id, o]));
+  const apply = (base, o) => {
+    const p = { ...base, edited: true, updatedAt: o.updatedAt, source: o.source, sourceName: o.sourceName };
+    for (const k of ["kind", "city", "name", "address", "hours", "note", "phone", "url", "mapsQuery"]) {
+      if (hasText(o[k])) p[k] = o[k];
+    }
+    if (Number.isFinite(o.lat) && Number.isFinite(o.lng)) p.pos = [o.lat, o.lng];
+    if (!p.mapsQuery) p.mapsQuery = p.pos ? `${p.pos[0]},${p.pos[1]}` : `${p.address || ""} ${p.city || ""}`.trim();
+    return p;
+  };
+  const builtIn = PLACES
+    .map(p => (byId.has(p.id) ? (byId.get(p.id).hidden ? null : apply(p, byId.get(p.id))) : p))
+    .filter(Boolean);
+  const builtInIds = new Set(PLACES.map(p => p.id));
+  const added = overrides
+    .filter(o => !builtInIds.has(o.id) && !o.hidden)
+    .map(o => apply({ id: o.id, custom: true }, o));
+  return [...builtIn, ...added];
+}

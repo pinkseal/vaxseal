@@ -10,8 +10,9 @@ import {
 import { donationImmigrants } from "../data/immigrants.js";
 import { donationPhrases, phraseTips } from "../data/phrases.js";
 import { chronicConditionsData, vaxAndDonation } from "../data/vaccines.js";
-import { PLACES, cityName, mapsLink } from "../data/places.js";
-import { PhrasesSheet, ImmigrantBlock, NewsFeed, NewsItem } from "../components/content.jsx";
+import { cityName, mapsLink } from "../data/places.js";
+import { usePlaces } from "../lib/places.jsx";
+import { PhrasesSheet, ImmigrantBlock, NewsFeed, NewsItem, PlaceUpdated } from "../components/content.jsx";
 import { PlanCard } from "../components/forms.jsx";
 import { Card, SectionLabel, Tabs, ScreenHeader, BulletList, Icon, ExtLink, RowButton, Collapsible, formatDate } from "../components/ui.jsx";
 
@@ -47,7 +48,8 @@ function StatusCard({ basic, donationRecords, onLogDonation, onPlan }) {
 
 function HowTab({ basic, onOpenMap, onOpenPhrases }) {
   const { t, lang } = useLang();
-  const centers = PLACES.filter(p => (p.kind === "donation" || p.kind === "mobile") && p.city === basic.city);
+  const places = usePlaces();
+  const centers = places.filter(p => (p.kind === "donation" || p.kind === "mobile") && p.city === basic.city);
   return (
     <>
       <p className="text-[15px] leading-relaxed text-stone-700">{tx(donationIntro, lang)}</p>
@@ -93,7 +95,8 @@ function HowTab({ basic, onOpenMap, onOpenPhrases }) {
             {centers.map(c => (
               <div key={c.id} className="border border-stone-200 rounded-lg p-3.5">
                 <div className="text-[14px] font-semibold">{tx(c.name, lang)}</div>
-                <div className="text-[13px] text-stone-500 mt-0.5">{c.address} · {tx(c.hours, lang)}</div>
+                <div className="text-[13px] text-stone-500 mt-0.5">{[c.address, tx(c.hours, lang)].filter(Boolean).join(" · ")}</div>
+                <PlaceUpdated place={c} className="mt-0.5" />
                 <div className="flex gap-4 mt-2 text-[13px]">
                   <ExtLink href={mapsLink(c.mapsQuery)} className="text-stone-700">{t.route}</ExtLink>
                   {c.phone && <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="text-stone-700 underline underline-offset-2 decoration-stone-300">{c.phone}</a>}
