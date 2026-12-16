@@ -7,7 +7,7 @@ import { vaccinationPhrases, phraseTips } from "../data/phrases.js";
 import { PLACES, cityName, mapsLink } from "../data/places.js";
 import { PhrasesSheet, ImmigrantBlock, NewsFeed } from "../components/content.jsx";
 import { PlanCard } from "../components/forms.jsx";
-import { Card, SectionLabel, Tabs, ScreenHeader, Button, Icon, ExtLink, RowButton, Sheet } from "../components/ui.jsx";
+import { Card, SectionLabel, Tabs, ScreenHeader, Button, Icon, ExtLink, RowButton, Sheet, Collapsible } from "../components/ui.jsx";
 
 function statusCfg(t) {
   return {
@@ -22,7 +22,7 @@ function VaccineInfoSheet({ vaccine, onClose }) {
   const { t } = useLang();
   return (
     <Sheet kicker={t.vaxInfoAbout} title={vaccine.label} onClose={onClose}
-      footer={<Button accent="pine" className="w-full" onClick={onClose}>{t.gotIt}</Button>}>
+      footer={<Button className="w-full" onClick={onClose}>{t.gotIt}</Button>}>
       {[[t.vaxInfoWhen, vaccine.info.ages], [t.vaxInfoWho, vaccine.info.who], [t.vaxInfoBooster, vaccine.info.booster], [t.vaxInfoNote, vaccine.info.note]].map(([k, v]) => (
         <div key={k}><div className="label mb-1">{k}</div><div className="text-[15px] text-stone-700 leading-relaxed">{v}</div></div>
       ))}
@@ -68,7 +68,7 @@ export function VaccineQuiz({ done, dontKnow, notDone, onChange, onFinish, onBac
           </div>
         ))}
       </div>
-      <Button accent="pine" className="w-full mt-auto py-3.5" onClick={onFinish}>{t.seeResult}</Button>
+      <Button className="w-full mt-auto py-3.5" onClick={onFinish}>{t.seeResult}</Button>
       {info && <VaccineInfoSheet vaccine={info} onClose={() => setInfo(null)} />}
     </div>
   );
@@ -84,7 +84,7 @@ function VaccineCard({ rec, isDone, onToggle }) {
           <div className={`text-[11px] font-semibold uppercase tracking-wider ${isDone ? "text-pine-700" : cfg.badge}`}>{isDone ? t.statusDone : cfg.label}</div>
           <div className="text-[15px] font-semibold mt-0.5">{rec.label}</div>
         </div>
-        <button onClick={() => onToggle(rec.id)} className={`flex-shrink-0 text-[13px] px-3 py-1.5 rounded-md font-medium border ${isDone ? "border-stone-300 text-stone-500" : "border-pine-600 bg-pine-600 text-white"}`}>
+        <button onClick={() => onToggle(rec.id)} className={`flex-shrink-0 text-[13px] px-3 py-1.5 rounded-md font-medium border ${isDone ? "border-stone-300 text-stone-500" : "border-blood-600 bg-blood-600 text-white"}`}>
           {isDone ? t.undo : t.markDone}
         </button>
       </div>
@@ -183,7 +183,7 @@ export default function VaccinationScreen({ basic, vaxQuizDone, done, dontKnow, 
             <Card tone="pine">
               <div className="font-serif text-[18px] font-semibold">{t.quizCtaTitle}</div>
               <p className="text-[14px] text-stone-700 mt-1 mb-3">{t.quizCtaText}</p>
-              <Button accent="pine" onClick={onStartQuiz}>{t.quizCtaBtn}</Button>
+              <Button onClick={onStartQuiz}>{t.quizCtaBtn}</Button>
             </Card>
           )}
           <button onClick={() => setShowEmergency(true)} className="w-full flex items-center gap-3 border border-blood-200 bg-white rounded-lg p-3.5 text-left hover:border-blood-500">
@@ -223,24 +223,22 @@ export default function VaccinationScreen({ basic, vaxQuizDone, done, dontKnow, 
                   <RowButton icon="chat" accent="pine" title={t.phrasesBtn} subtitle={t.phrasesBtnHintVax} onClick={() => setShowPhrases(true)} />
                 </>
               )}
-              <section>
-                <SectionLabel right={<button onClick={() => onOpenMap("vaccination")} className="text-[13px] text-pine-700 font-medium">{t.openMap}</button>}>{t.whereTitle}</SectionLabel>
-                <p className="text-[13px] text-stone-500 mb-2">{t.whereHint}</p>
+              <Collapsible title={`${t.whereTitle} — ${cityName(basic.city, lang)}`} subtitle={t.whereHint}>
                 <div className="flex flex-col gap-2">
                   {places.map(c => (
-                    <div key={c.id} className="bg-white border border-stone-200 rounded-lg p-3.5">
-                      <div className="text-[15px] font-medium">{tx(c.name, lang)}</div>
+                    <div key={c.id} className="border border-stone-200 rounded-lg p-3.5">
+                      <div className="text-[14px] font-semibold">{tx(c.name, lang)}</div>
                       <div className="text-[13px] text-stone-500 mt-0.5">{c.address} · {tx(c.hours, lang)}</div>
                       <div className="text-[13px] text-stone-600 mt-1">{tx(c.note, lang)}</div>
                       <ExtLink href={mapsLink(c.mapsQuery)} className="text-[13px] text-stone-700 mt-2">{t.route}</ExtLink>
                     </div>
                   ))}
+                  <button onClick={() => onOpenMap("vaccination")} className="text-[13px] text-pine-700 font-semibold self-start mt-1">{t.openMap}</button>
                 </div>
-              </section>
-              <Card tone="blood">
-                <div className="font-serif text-[16px] font-semibold mb-1">{tx(vaxAndDonation.title, lang)}</div>
+              </Collapsible>
+              <Collapsible title={tx(vaxAndDonation.title, lang)}>
                 <p className="text-[14px] text-stone-700 leading-relaxed">{tx(vaxAndDonation.text, lang)}</p>
-              </Card>
+              </Collapsible>
             </>
           )}
         </div>

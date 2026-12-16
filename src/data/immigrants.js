@@ -18,6 +18,7 @@ export const donationImmigrants = {
     items: [
       { ru: "Туристов и тех, кто в стране по безвизу, обычно не принимают как постоянных доноров. Иногда исключение делают по направлению для конкретного пациента — звони в центр заранее.", en: "Tourists and visa-free visitors are usually not accepted as regular donors. Exceptions are sometimes made for a directed donation to a specific patient; call the centre first." },
       { ru: "Пока ждёшь ВНЖ, можно помочь иначе: волонтёрством в Красном Кресте или привести на акцию друзей с документами.", en: "While your permit is pending you can still help: volunteer with the Red Cross or bring friends who have documents." },
+      { ru: "В чатах пишут, что донором можно стать «по 6 белым картонам», то есть по регистрации места пребывания за полгода без ВНЖ. Официального подтверждения этому нет: белый картон — это только регистрация адреса, а не разрешение на проживание. Гайды для иностранцев называют условием ВНЖ. Если хочешь попробовать с белыми картонами — сначала позвони в центр.", en: "Chats claim you can donate with “6 white cards”, i.e. six months of address registrations without a permit. There's no official confirmation: the white card (beli karton) only registers your address and is not a residence permit. Guides for foreigners name a residence permit as the requirement. If you want to try with white cards, call the centre first." },
     ],
   },
   documents: {

@@ -1,10 +1,12 @@
+import { useRef } from "react";
 import { useLang, LangToggle } from "../lib/i18n.jsx";
 import { BLOOD_GROUPS } from "../data/donation.js";
 import { CITIES, cityName } from "../data/places.js";
 import { Button, Chip, Field, inputCls, Icon } from "../components/ui.jsx";
 
-export function WelcomeScreen({ onStart }) {
+export function WelcomeScreen({ onStart, onOpenTerms, onImport }) {
   const { t } = useLang();
+  const fileRef = useRef(null);
   return (
     <div className="min-h-[100dvh] bg-paper flex flex-col max-w-md mx-auto px-6 pt-6 pb-8">
       <div className="flex justify-between items-center">
@@ -12,7 +14,7 @@ export function WelcomeScreen({ onStart }) {
         <LangToggle />
       </div>
       <div className="flex-1 flex flex-col justify-center py-10">
-        <div className="w-14 h-14 rounded-lg bg-blood-600 text-white flex items-center justify-center mb-8">
+        <div className="w-14 h-14 rounded-lg bg-pine-700 text-white flex items-center justify-center mb-8">
           <Icon name="drop" className="w-8 h-8" strokeWidth={1.5} />
         </div>
         <div className="label mb-3">{t.welcomeKicker}</div>
@@ -21,6 +23,12 @@ export function WelcomeScreen({ onStart }) {
       </div>
       <Button onClick={onStart} className="w-full py-3.5 text-[15px]">{t.start}</Button>
       <p className="text-[13px] text-stone-500 mt-3 text-center">{t.noSignup}</p>
+      <p className="text-[12px] text-stone-500 mt-2 text-center">
+        {t.termsAccept} <button onClick={onOpenTerms} className="text-pine-700 underline underline-offset-2">{t.termsLinkShort}</button>
+      </p>
+      <button onClick={() => fileRef.current?.click()} className="text-[13px] text-pine-700 mt-3 self-center inline-flex items-center gap-1"><Icon name="upload" className="w-4 h-4" />{t.restoreFromFile}</button>
+      <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" aria-hidden="true" tabIndex={-1}
+        onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; onImport(f); }} />
     </div>
   );
 }

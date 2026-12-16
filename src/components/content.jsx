@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLang, tx, srLatin } from "../lib/i18n.jsx";
-import { Card, SectionLabel, Sheet, BulletList, Icon, ExtLink, formatDate, Chip } from "./ui.jsx";
+import { terms, TERMS_UPDATED } from "../data/terms.js";
+import { Card, SectionLabel, Sheet, BulletList, Icon, ExtLink, formatDate, Chip, Collapsible } from "./ui.jsx";
 
 // ── Phrasebook sheet (RU / EN only) ──
 export function PhrasesSheet({ title, groups, tips, onClose }) {
@@ -54,23 +55,22 @@ export function ImmigrantBlock({ data, accent = "blood" }) {
   const [active, setActive] = useState(0);
   const cur = tabs[active];
   return (
-    <Card tone={accent === "blood" ? "blood" : "pine"}>
-      <div className="flex items-center gap-2 mb-3">
-        <Icon name="globe" className={`w-5 h-5 ${accent === "blood" ? "text-blood-700" : "text-pine-700"}`} />
-        <div className="font-serif text-[17px] font-semibold">{tx(data.title, lang)}</div>
-      </div>
+    <Collapsible tone={accent === "blood" ? "blood" : "pine"} title={tx(data.title, lang)}
+      icon={<Icon name="globe" className={`w-5 h-5 flex-shrink-0 ${accent === "blood" ? "text-blood-700" : "text-pine-700"}`} />}>
       <div className="flex flex-wrap gap-1.5 mb-3">
         {tabs.map((tab, i) => (
-          <Chip key={i} active={active === i} onClick={() => setActive(i)} accent={accent}>{tx(tab.label, lang)}</Chip>
+          <Chip key={i} active={active === i} onClick={() => setActive(i)} accent="pine">{tx(tab.label, lang)}</Chip>
         ))}
       </div>
       <BulletList items={cur.items.map(x => tx(x, lang))} />
-      <div className="mt-4 pt-3 border-t border-stone-200/70">
-        <div className="label mb-2">{t.documents}</div>
-        <BulletList items={data.documents.items.map(x => tx(x, lang))} marker="▪" />
-      </div>
+      {cur !== data.withoutPermit && (
+        <div className="mt-4 pt-3 border-t border-stone-200/70">
+          <div className="label mb-2">{t.documents}</div>
+          <BulletList items={data.documents.items.map(x => tx(x, lang))} marker="▪" />
+        </div>
+      )}
       <p className="text-[12px] text-stone-500 mt-3">{tx(data.note, lang)}</p>
-    </Card>
+    </Collapsible>
   );
 }
 
@@ -107,5 +107,21 @@ export function NewsFeed({ items, accent = "blood" }) {
       </SectionLabel>
       <div className="flex flex-col gap-2">{items.slice(0, 5).map(r => <NewsItem key={r.id} r={r} />)}</div>
     </section>
+  );
+}
+
+// ── Terms of use ──
+export function TermsSheet({ onClose }) {
+  const { t, lang } = useLang();
+  return (
+    <Sheet title={t.termsTitle} onClose={onClose}>
+      {terms.map((s, i) => (
+        <section key={i}>
+          <div className="text-[14px] font-bold text-ink mb-1">{tx(s.h, lang)}</div>
+          <p className="text-[14px] text-stone-700 leading-relaxed">{tx(s.p, lang)}</p>
+        </section>
+      ))}
+      <p className="text-[12px] text-stone-500">{formatDate(TERMS_UPDATED, lang)}</p>
+    </Sheet>
   );
 }

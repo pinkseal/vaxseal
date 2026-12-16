@@ -35,7 +35,7 @@ export function AddVaccineSheet({ onClose, onAdd }) {
   const [clinic, setClinic] = useState("");
   return (
     <Sheet title={t.addVaccineTitle} onClose={onClose}
-      footer={<Button accent="pine" className="w-full" disabled={!vaxId} onClick={() => { onAdd(vaxId, date, clinic); onClose(); }}>{t.addAsDone}</Button>}>
+      footer={<Button className="w-full" disabled={!vaxId} onClick={() => { onAdd(vaxId, date, clinic); onClose(); }}>{t.addAsDone}</Button>}>
       <Field label={t.whichVaccine}>
         <select value={vaxId} onChange={e => setVaxId(e.target.value)} className={inputCls}>
           <option value="">{t.choose}</option>

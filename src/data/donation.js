@@ -50,7 +50,7 @@ export const howToSteps = [
   },
   {
     title: { ru: "Получи справку и книжку донора", en: "Get your certificate and donor card", sr: "Uzmi potvrdu i knjižicu davaoca" },
-    text: { ru: "После сдачи попроси справку (potvrda) для работодателя. Группу крови и резус тебе сообщат — внеси их в медкарту в приложении.", en: "Ask for a certificate (potvrda) for your employer. You'll learn your blood group and Rh factor: add them to your medical card in the app.", sr: "Zatraži potvrdu za poslodavca. Saznaćeš krvnu grupu i Rh faktor — upiši ih u zdravstveni karton u aplikaciji." },
+    text: { ru: "После сдачи попроси справку (potvrda) для работодателя. Группу крови и резус тебе сообщат — запиши их в журнал в приложении.", en: "Ask for a certificate (potvrda) for your employer. You'll learn your blood group and Rh factor: add them to your logbook in the app.", sr: "Zatraži potvrdu za poslodavca. Saznaćeš krvnu grupu i Rh faktor — upiši ih u dnevnik u aplikaciji." },
   },
 ];
 

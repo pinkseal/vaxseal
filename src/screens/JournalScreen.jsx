@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useLang, LangToggle } from "../lib/i18n.jsx";
 import { donationStatus } from "../lib/health.js";
 import { BLOOD_GROUPS, RED_CELL_CAN_GIVE_TO } from "../data/donation.js";
@@ -6,10 +6,11 @@ import { chronicConditionsData, vaccinesData } from "../data/vaccines.js";
 import { CITIES, cityName } from "../data/places.js";
 import { Card, SectionLabel, Button, Icon, Chip, inputCls, formatDate } from "../components/ui.jsx";
 
-export default function MedcardScreen({ basic, onChange, vaxRecords, donationRecords, onAddDonationClick, onAddVaccineClick, onSetVaxDate, onDeleteDonation, onDeleteVax, onFullReset, onOpenAdmin }) {
+export default function JournalScreen({ basic, onChange, vaxRecords, donationRecords, onAddDonationClick, onAddVaccineClick, onSetVaxDate, onDeleteDonation, onDeleteVax, onFullReset, onOpenAdmin, onExport, onImport, onOpenTerms }) {
   const { t, lang } = useLang();
   const [editBlood, setEditBlood] = useState(false);
   const [editingDate, setEditingDate] = useState(null);
+  const fileRef = useRef(null);
   const age = Number(basic.age);
   const st = donationStatus(donationRecords, basic.gender);
   const conditions = chronicConditionsData(lang);
@@ -21,7 +22,7 @@ export default function MedcardScreen({ basic, onChange, vaxRecords, donationRec
   return (
     <div className="flex flex-col flex-1 overflow-hidden print-full">
       <div className="flex-1 overflow-auto print-full">
-        {/* Card header — reads like a paper health card */}
+        {/* Logbook header */}
         <div className="px-5 pt-6 pb-4">
           <div className="flex items-start justify-between">
             <div>
@@ -152,11 +153,23 @@ export default function MedcardScreen({ basic, onChange, vaxRecords, donationRec
             </div>
           </section>
 
+          <section className="no-print">
+            <SectionLabel>{t.backupTitle}</SectionLabel>
+            <p className="text-[13px] text-stone-600 mb-3">{t.backupHint}</p>
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={onExport}><Icon name="download" className="w-4 h-4" />{t.exportData}</Button>
+              <Button variant="outline" className="flex-1" onClick={() => fileRef.current?.click()}><Icon name="upload" className="w-4 h-4" />{t.importData}</Button>
+            </div>
+            <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" aria-hidden="true" tabIndex={-1}
+              onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; onImport(f); }} />
+          </section>
+
           <div className="flex flex-col gap-2 no-print mt-2">
             <Button variant="outline" onClick={() => window.print()}><Icon name="print" className="w-4 h-4" />{t.printCard}</Button>
             <button onClick={() => { if (window.confirm(t.resetConfirm)) onFullReset(); }} className="text-[13px] text-blood-600 py-2">{t.resetBtn}</button>
           </div>
           <p className="text-[12px] text-stone-500 text-center">{t.disclaimer}</p>
+          <button onClick={onOpenTerms} className="text-[12px] text-pine-700 underline underline-offset-2 self-center no-print">{t.termsTitle}</button>
           <button onClick={onOpenAdmin} className="text-[12px] text-stone-400 hover:text-stone-700 inline-flex items-center gap-1 self-center no-print"><Icon name="lock" className="w-3.5 h-3.5" />{t.adminLink}</button>
         </div>
       </div>

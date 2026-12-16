@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+
 // Small shared building blocks. Icons are inline SVG strokes (no emoji UI).
 
 const PATHS = {
@@ -20,6 +22,8 @@ const PATHS = {
   shield: "M12 3 4.5 6v6c0 4.4 3.2 7.8 7.5 9 4.3-1.2 7.5-4.6 7.5-9V6L12 3z",
   print: "M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z",
   lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  upload: "M12 15V4M7 9l5-5 5 5M5 20h14",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z",
 };
 
@@ -98,6 +102,11 @@ export function BulletList({ items, marker = "—", className = "" }) {
 }
 
 export function Sheet({ title, kicker, onClose, children, footer = null }) {
+  useEffect(() => {
+    const onKey = e => { if (e.key === "Escape") onClose?.(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
     <div className="fixed inset-0 z-[1000] flex items-end justify-center" onClick={onClose}>
       <div className="absolute inset-0 bg-ink/40" />
@@ -148,7 +157,7 @@ export function Field({ label, children, hint, group = false }) {
 
 export const inputCls = "w-full border border-stone-300 rounded-md px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-stone-400";
 
-export function Chip({ active, onClick, children, accent = "ink" }) {
+export function Chip({ active, onClick, children, accent = "pine" }) {
   const on = accent === "blood" ? "bg-blood-600 border-blood-600 text-white" : accent === "pine" ? "bg-pine-600 border-pine-600 text-white" : "bg-ink border-ink text-paper";
   return (
     <button onClick={onClick} aria-pressed={!!active}
@@ -186,4 +195,29 @@ export function formatDate(d, lang, opts = { day: "numeric", month: "long", year
   if (isNaN(date)) return d;
   const loc = lang === "sr" ? "sr-Latn-RS" : lang === "en" ? "en-GB" : "ru-RU";
   try { return date.toLocaleDateString(loc, opts); } catch { return date.toLocaleDateString(undefined, opts); }
+}
+
+// A "book" section: a header that opens and closes the content below it.
+export function Collapsible({ title, subtitle, tone = "white", defaultOpen = false, children, icon = null }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const tones = {
+    white: "bg-white border-stone-200",
+    blood: "bg-blood-50 border-blood-100",
+    pine: "bg-pine-50 border-pine-100",
+    amber: "bg-amber-50 border-amber-200",
+  };
+  return (
+    <div className={`border rounded-lg ${tones[tone]}`}>
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
+        className="w-full flex items-center gap-3 px-4 py-3.5 text-left">
+        {icon}
+        <span className="flex-1 min-w-0">
+          <span className="block text-[15px] font-semibold text-ink leading-snug">{title}</span>
+          {subtitle && <span className="block text-[12px] text-stone-500 mt-0.5">{subtitle}</span>}
+        </span>
+        <svg className={`w-4 h-4 text-stone-500 flex-shrink-0 transition-transform ${open ? "rotate-90" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+      {open && <div className="px-4 pb-4 -mt-1">{children}</div>}
+    </div>
+  );
 }

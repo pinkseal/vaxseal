@@ -13,13 +13,13 @@ import { chronicConditionsData, vaxAndDonation } from "../data/vaccines.js";
 import { PLACES, cityName, mapsLink } from "../data/places.js";
 import { PhrasesSheet, ImmigrantBlock, NewsFeed, NewsItem } from "../components/content.jsx";
 import { PlanCard } from "../components/forms.jsx";
-import { Card, SectionLabel, H2, Tabs, ScreenHeader, BulletList, Button, Icon, ExtLink, RowButton, formatDate } from "../components/ui.jsx";
+import { Card, SectionLabel, Tabs, ScreenHeader, BulletList, Icon, ExtLink, RowButton, Collapsible, formatDate } from "../components/ui.jsx";
 
 function StatusCard({ basic, donationRecords, onLogDonation, onPlan }) {
   const { t, lang } = useLang();
   const st = donationStatus(donationRecords, basic.gender);
   return (
-    <div className="bg-blood-700 text-white rounded-lg p-4">
+    <div className="bg-pine-700 text-white rounded-lg p-4">
       <div className="flex items-center gap-4">
         <div className="w-16 h-16 rounded-md border border-white/30 flex flex-col items-center justify-center flex-shrink-0">
           <span className="font-serif text-[22px] font-semibold leading-none">{basic.bloodGroup || "?"}</span>
@@ -38,8 +38,8 @@ function StatusCard({ basic, donationRecords, onLogDonation, onPlan }) {
         </div>
       </div>
       <div className="flex gap-2 mt-4">
-        <button onClick={onLogDonation} className="flex-1 bg-white text-blood-800 rounded-md py-2 text-[14px] font-medium hover:bg-blood-50">{t.logDonation}</button>
-        <button onClick={onPlan} className="flex-1 border border-white/40 rounded-md py-2 text-[14px] font-medium hover:bg-white/10">{t.planDonation}</button>
+        <button onClick={onLogDonation} className="flex-1 bg-blood-600 text-white rounded-md py-2 text-[14px] font-medium hover:bg-blood-700">{t.logDonation}</button>
+        <button onClick={onPlan} className="flex-1 bg-white text-pine-800 rounded-md py-2 text-[14px] font-medium hover:bg-pine-50">{t.planDonation}</button>
       </div>
     </div>
   );
@@ -52,30 +52,21 @@ function HowTab({ basic, onOpenMap, onOpenPhrases }) {
     <>
       <p className="text-[15px] leading-relaxed text-stone-700">{tx(donationIntro, lang)}</p>
 
-      <section>
-        <H2 className="mb-3">{t.stepsTitle}</H2>
+      <Collapsible title={t.stepsTitle} subtitle={howToSteps.map(s => tx(s.title, lang)).slice(0, 2).join(" · ") + " …"}>
         <ol className="flex flex-col gap-3">
           {howToSteps.map((s, i) => (
             <li key={i} className="flex gap-3">
-              <span className="font-serif text-[20px] font-semibold text-blood-600 w-6 flex-shrink-0 leading-tight tabular">{i + 1}</span>
+              <span className="text-[17px] font-bold text-pine-700 w-5 flex-shrink-0 leading-tight tabular">{i + 1}</span>
               <div>
-                <div className="text-[15px] font-semibold text-ink">{tx(s.title, lang)}</div>
+                <div className="text-[14px] font-semibold text-ink">{tx(s.title, lang)}</div>
                 <div className="text-[14px] text-stone-600 leading-relaxed mt-0.5">{tx(s.text, lang)}</div>
               </div>
             </li>
           ))}
         </ol>
-      </section>
+      </Collapsible>
 
-      {hasImmigrantContent(lang) && (
-        <>
-          <ImmigrantBlock data={donationImmigrants} accent="blood" />
-          <RowButton icon="chat" title={t.phrasesBtn} subtitle={t.phrasesBtnHintDon} onClick={onOpenPhrases} />
-        </>
-      )}
-
-      <Card>
-        <SectionLabel>{t.eligibilityTitle}</SectionLabel>
+      <Collapsible title={t.eligibilityTitle}>
         <dl className="divide-y divide-stone-100">
           {eligibility.map((r, i) => (
             <div key={i} className="flex justify-between gap-4 py-2 text-[14px]">
@@ -84,26 +75,24 @@ function HowTab({ basic, onOpenMap, onOpenPhrases }) {
             </div>
           ))}
         </dl>
-      </Card>
+      </Collapsible>
 
-      <Card>
-        <SectionLabel>{t.beforeTitle}</SectionLabel>
-        <BulletList items={beforeTips.map(x => tx(x, lang))} />
-      </Card>
-      <Card>
-        <SectionLabel>{t.afterTitle}</SectionLabel>
-        <BulletList items={afterTips.map(x => tx(x, lang))} />
-      </Card>
+      <Collapsible title={t.beforeTitle}><BulletList items={beforeTips.map(x => tx(x, lang))} /></Collapsible>
+      <Collapsible title={t.afterTitle}><BulletList items={afterTips.map(x => tx(x, lang))} /></Collapsible>
+
+      {hasImmigrantContent(lang) && (
+        <>
+          <ImmigrantBlock data={donationImmigrants} accent="blood" />
+          <RowButton icon="chat" title={t.phrasesBtn} subtitle={t.phrasesBtnHintDon} onClick={onOpenPhrases} />
+        </>
+      )}
 
       {centers.length > 0 && (
-        <section>
-          <SectionLabel right={<button onClick={() => onOpenMap("donation")} className="text-[13px] text-blood-700 font-medium">{t.openMap}</button>}>
-            {cityName(basic.city, lang)}
-          </SectionLabel>
+        <Collapsible title={`${t.whereDonate} — ${cityName(basic.city, lang)}`}>
           <div className="flex flex-col gap-2">
             {centers.map(c => (
-              <div key={c.id} className="bg-white border border-stone-200 rounded-lg p-3.5">
-                <div className="text-[15px] font-medium">{tx(c.name, lang)}</div>
+              <div key={c.id} className="border border-stone-200 rounded-lg p-3.5">
+                <div className="text-[14px] font-semibold">{tx(c.name, lang)}</div>
                 <div className="text-[13px] text-stone-500 mt-0.5">{c.address} · {tx(c.hours, lang)}</div>
                 <div className="flex gap-4 mt-2 text-[13px]">
                   <ExtLink href={mapsLink(c.mapsQuery)} className="text-stone-700">{t.route}</ExtLink>
@@ -111,8 +100,9 @@ function HowTab({ basic, onOpenMap, onOpenPhrases }) {
                 </div>
               </div>
             ))}
+            <button onClick={() => onOpenMap("donation")} className="text-[13px] text-pine-700 font-semibold self-start mt-1">{t.openMap}</button>
           </div>
-        </section>
+        </Collapsible>
       )}
     </>
   );
@@ -132,25 +122,22 @@ function DeferralsTab({ basic }) {
           </div>
         </Card>
       )}
-      <Card>
-        <SectionLabel>{t.temporaryTitle}</SectionLabel>
+      <Collapsible title={t.temporaryTitle} subtitle={`${temporaryDeferrals.length}`}>
         <div className="divide-y divide-stone-100">
           {temporaryDeferrals.map((r, i) => (
             <div key={i} className="flex justify-between gap-4 py-2 text-[14px]">
               <span className="text-stone-700">{tx(r.what, lang)}</span>
-              <span className="text-ink font-medium text-right flex-shrink-0 max-w-[42%]">{tx(r.period, lang)}</span>
+              <span className="text-ink font-semibold text-right flex-shrink-0 max-w-[42%]">{tx(r.period, lang)}</span>
             </div>
           ))}
         </div>
-      </Card>
-      <Card tone="blood">
-        <SectionLabel>{t.permanentTitle}</SectionLabel>
+      </Collapsible>
+      <Collapsible tone="blood" title={t.permanentTitle} subtitle={`${permanentDeferrals.length}`}>
         <BulletList items={permanentDeferrals.map(x => tx(x, lang))} />
-      </Card>
-      <Card>
-        <div className="font-serif text-[16px] font-semibold mb-1">{tx(vaxAndDonation.title, lang)}</div>
+      </Collapsible>
+      <Collapsible title={tx(vaxAndDonation.title, lang)}>
         <p className="text-[14px] text-stone-700 leading-relaxed">{tx(vaxAndDonation.text, lang)}</p>
-      </Card>
+      </Collapsible>
       <p className="text-[13px] text-stone-500 leading-relaxed">
         {tx(deferralNote, lang)}<br />
         {t.sourceLabel}: <ExtLink href={RULES_SOURCE.url}>{tx(RULES_SOURCE.label, lang)}</ExtLink>
@@ -164,31 +151,25 @@ function BloodTab({ basic }) {
   const compat = basic.bloodGroup && RED_CELL_CAN_GIVE_TO[basic.bloodGroup];
   return (
     <>
-      <section>
-        <H2 className="mb-2">{t.componentsTitle}</H2>
-        <p className="text-[15px] leading-relaxed text-stone-700 mb-3">{tx(componentsIntro, lang)}</p>
-        <div className="flex flex-col gap-2">
+      <p className="text-[15px] leading-relaxed text-stone-700">{tx(componentsIntro, lang)}</p>
+      <Collapsible title={t.componentsTitle} subtitle={components.map(c => tx(c.name, lang)).join(" · ")}>
+        <div className="flex flex-col gap-3">
           {components.map(c => (
-            <Card key={c.key}>
-              <div className="font-serif text-[17px] font-semibold text-blood-700">{tx(c.name, lang)}</div>
-              <div className="text-[14px] text-stone-700 mt-1 leading-relaxed"><span className="text-stone-500">{t.usedFor}: </span>{tx(c.use, lang)}</div>
-              <div className="text-[13px] text-stone-500 mt-1.5 flex items-center gap-1.5"><Icon name="clock" className="w-4 h-4" />{t.storage}: {tx(c.store, lang)}</div>
-            </Card>
+            <div key={c.key}>
+              <div className="text-[15px] font-bold text-blood-700">{tx(c.name, lang)}</div>
+              <div className="text-[14px] text-stone-700 mt-0.5 leading-relaxed"><span className="text-stone-500">{t.usedFor}: </span>{tx(c.use, lang)}</div>
+              <div className="text-[13px] text-stone-500 mt-1 flex items-center gap-1.5"><Icon name="clock" className="w-4 h-4" />{t.storage}: {tx(c.store, lang)}</div>
+            </div>
           ))}
         </div>
-      </section>
-      <Card tone="blood">
-        <div className="font-serif text-[16px] font-semibold mb-1">{t.apheresisTitle}</div>
-        <p className="text-[14px] text-stone-700 leading-relaxed">{tx(apheresis, lang)}</p>
-      </Card>
-      <section>
-        <H2 className="mb-3">{t.processTitle}</H2>
-        <ol className="relative border-l border-stone-300 ml-2 flex flex-col gap-4">
+      </Collapsible>
+      <Collapsible title={t.processTitle}>
+        <ol className="relative border-l border-stone-300 ml-2 flex flex-col gap-4 mt-1">
           {processSteps.map((s, i) => (
             <li key={i} className="pl-5 relative">
-              <span className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-blood-600" />
+              <span className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-pine-600" />
               <div className="flex items-baseline gap-2">
-                <span className="text-[15px] font-semibold">{tx(s.t, lang)}</span>
+                <span className="text-[14px] font-semibold">{tx(s.t, lang)}</span>
                 {s.m && <span className="text-[12px] text-stone-500 tabular">{s.m.replace("'", " min")}</span>}
               </div>
               <div className="text-[14px] text-stone-600 leading-relaxed">{tx(s.x, lang)}</div>
@@ -196,9 +177,11 @@ function BloodTab({ basic }) {
           ))}
         </ol>
         <p className="text-[14px] text-stone-600 leading-relaxed mt-4">{tx(recoveryNote, lang)}</p>
-      </section>
-      <Card>
-        <SectionLabel>{t.compatTitle}</SectionLabel>
+      </Collapsible>
+      <Collapsible title={t.apheresisTitle}>
+        <p className="text-[14px] text-stone-700 leading-relaxed">{tx(apheresis, lang)}</p>
+      </Collapsible>
+      <Collapsible title={t.compatTitle} subtitle={basic.bloodGroup || ""}>
         {compat ? (
           <div className="flex flex-wrap gap-1.5">
             {BLOOD_GROUPS.map(g => (
@@ -206,7 +189,7 @@ function BloodTab({ basic }) {
             ))}
           </div>
         ) : <p className="text-[14px] text-stone-500">{t.compatUnknown}</p>}
-      </Card>
+      </Collapsible>
     </>
   );
 }
@@ -240,12 +223,12 @@ function MobileTab({ itks, recs, onOpenMap }) {
                 <div className="text-[13px] text-stone-500">{tx(p.place, lang)}</div>
                 <div className="flex gap-4 mt-2 text-[13px]">
                   <ExtLink href={p.url} className="text-stone-700">{t.readMore}</ExtLink>
-                  <button onClick={() => onOpenMap("mobile")} className="text-blood-700 font-medium">{t.showOnMap}</button>
+                  <button onClick={() => onOpenMap("mobile")} className="text-pine-700 font-semibold">{t.showOnMap}</button>
                 </div>
               </div>
             ))}
       </div>
-      <ExtLink href={ITKS_URL} className="text-[14px] text-blood-700 font-medium">{t.openItks}</ExtLink>
+      <ExtLink href={ITKS_URL} className="text-[14px] text-pine-700 font-semibold">{t.openItks}</ExtLink>
     </>
   );
 }
@@ -267,7 +250,7 @@ export default function DonationScreen({ basic, donationRecords, plans, recItems
           <NewsFeed items={news} accent="blood" />
         </div>
         <div className="sticky top-0 z-10">
-          <Tabs active={tab} onChange={setTab} accent="blood" tabs={[
+          <Tabs active={tab} onChange={setTab} accent="pine" tabs={[
             { id: "how", label: t.tabHow }, { id: "deferrals", label: t.tabDeferrals },
             { id: "blood", label: t.tabBlood }, { id: "mobile", label: t.tabMobile },
           ]} />

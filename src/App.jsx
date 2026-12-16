@@ -12,7 +12,8 @@ import { WelcomeScreen, BasicScreen } from "./screens/Onboarding.jsx";
 import DonationScreen from "./screens/DonationScreen.jsx";
 import VaccinationScreen, { VaccineQuiz } from "./screens/VaccinationScreen.jsx";
 import MapScreen from "./screens/MapScreen.jsx";
-import MedcardScreen from "./screens/MedcardScreen.jsx";
+import JournalScreen from "./screens/JournalScreen.jsx";
+import { TermsSheet } from "./components/content.jsx";
 import AdminScreen from "./screens/AdminScreen.jsx";
 
 // Storage keys keep the old "vaxpack-" prefix so existing users keep their data.
@@ -45,6 +46,7 @@ export default function App() {
 
   const [recItems, setRecItems] = useState([]);
   const [recMode, setRecMode] = useState("server");
+  const [showTerms, setShowTerms] = useState(false);
   const [itks, setItks] = useState({ items: [], live: false, loading: true });
 
   const setLang = l => { setLangState(l); if (loaded) store.set(K.lang, l); };
@@ -141,6 +143,43 @@ export default function App() {
     Object.values(K).filter(k => k !== K.lang).forEach(k => store.remove(k));
   };
 
+  // ── Backup: export / import ──
+  const exportData = () => {
+    const payload = {
+      app: "vaxseal", version: 1, exportedAt: new Date().toISOString(),
+      data: {
+        lang, profile: basic,
+        vaccines: { done, dontKnow, notDone, doneDynamic, quizDone: vaxQuizDone },
+        records: { vaxRecords, donationRecords },
+        plans,
+      },
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `vaxseal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const importData = async file => {
+    if (!file) return;
+    let parsed;
+    try { parsed = JSON.parse(await file.text()); } catch { parsed = null; }
+    const d = parsed && parsed.app === "vaxseal" && parsed.data;
+    const arr = x => (Array.isArray(x) ? x : []);
+    if (!d || typeof d !== "object" || !d.profile || typeof d.profile !== "object") { window.alert(t.importBad); return; }
+    if (!window.confirm(t.importConfirm)) return;
+    const p = d.profile, v = d.vaccines || {}, r = d.records || {};
+    setBasic({ ...emptyBasic, ...p, city: normalizeCity(p.city), chronic: p.chronic || {} });
+    setDone(arr(v.done)); setDontKnow(arr(v.dontKnow)); setNotDone(arr(v.notDone)); setDoneDynamic(arr(v.doneDynamic));
+    setVaxQuizDone(!!v.quizDone);
+    setVaxRecords(arr(r.vaxRecords)); setDonationRecords(arr(r.donationRecords));
+    setPlans(arr(d.plans));
+    if (LANGS.includes(d.lang)) setLang(d.lang);
+    setScreen(p.age ? "app" : "basic");
+    window.alert(t.importOk);
+  };
+
   const openMap = filter => { setMapFilter(filter || "all"); setMainTab("map"); };
   const openAdmin = () => { setScreen("admin"); if (typeof window !== "undefined") window.location.hash = "admin"; };
   const exitAdmin = () => {
@@ -165,7 +204,7 @@ export default function App() {
   return (
     <LangContext.Provider value={ctx}>
       <Analytics />
-      {screen === "welcome" && <WelcomeScreen onStart={() => setScreen("basic")} />}
+      {screen === "welcome" && <WelcomeScreen onStart={() => setScreen("basic")} onOpenTerms={() => setShowTerms(true)} onImport={importData} />}
       {screen === "basic" && <BasicScreen data={basic} onChange={setBasic} onBack={() => setScreen("welcome")} onNext={() => { setScreen("app"); setMainTab("donation"); }} />}
       {screen === "quiz" && (
         <VaccineQuiz done={quizDone} dontKnow={quizDk} notDone={quizNot}
@@ -188,15 +227,16 @@ export default function App() {
           )}
           {mainTab === "map" && <MapScreen basic={basic} recItems={recItems} initialFilter={mapFilter} />}
           {mainTab === "card" && (
-            <MedcardScreen basic={basic} onChange={setBasic} vaxRecords={vaxRecords} donationRecords={donationRecords}
+            <JournalScreen basic={basic} onChange={setBasic} vaxRecords={vaxRecords} donationRecords={donationRecords}
               onAddDonationClick={() => setSheet("addDonation")} onAddVaccineClick={() => setSheet("addVaccine")}
               onSetVaxDate={setVaxDate} onDeleteDonation={deleteDonation} onDeleteVax={deleteVax}
-              onFullReset={fullReset} onOpenAdmin={openAdmin} />
+              onFullReset={fullReset} onOpenAdmin={openAdmin}
+              onExport={exportData} onImport={importData} onOpenTerms={() => setShowTerms(true)} />
           )}
           <nav className="bg-paper border-t border-stone-200 flex px-1 pt-1 flex-shrink-0 no-print" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
             {nav.map(tab => {
               const active = mainTab === tab.id;
-              const color = tab.id === "vaccines" ? "text-pine-700" : tab.id === "donation" ? "text-blood-700" : "text-ink";
+              const color = "text-pine-700";
               return (
                 <button key={tab.id} onClick={() => { setMainTab(tab.id); if (tab.id === "map") setMapFilter("all"); }} aria-current={active ? "page" : undefined}
                   className={`flex-1 flex flex-col items-center gap-0.5 py-1.5 transition-colors ${active ? color : "text-stone-400 hover:text-stone-700"}`}>
@@ -210,6 +250,7 @@ export default function App() {
       )}
       {sheet === "addDonation" && <AddDonationSheet onClose={() => setSheet(null)} onAdd={addDonation} />}
       {sheet === "addVaccine" && <AddVaccineSheet onClose={() => setSheet(null)} onAdd={addVaccine} />}
+      {showTerms && <TermsSheet onClose={() => setShowTerms(false)} />}
       {sheet?.startsWith("plan:") && <AddPlanSheet initialType={sheet.split(":")[1]} onClose={() => setSheet(null)} onAdd={addPlan} />}
     </LangContext.Provider>
   );
