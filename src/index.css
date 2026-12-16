@@ -1,1 +1,68 @@
+/* Font: Verdana for EN / SR (Latin). Verdana's Cyrillic is missing or inconsistent on many
+   phones (Android has no Verdana at all), so the Russian version uses Noto Sans, a similar
+   wide, open sans that is bundled with the app and has full Cyrillic. */
 @import "tailwindcss";
+@import "@fontsource/noto-sans/400.css";
+@import "@fontsource/noto-sans/600.css";
+@import "@fontsource/noto-sans/700.css";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: Verdana, Geneva, "DejaVu Sans", Tahoma, sans-serif;
+  --font-serif: Verdana, Geneva, "DejaVu Sans", Tahoma, sans-serif;
+
+  --color-paper: #f5f7f6;
+  --color-ink: #1d1a17;
+
+  --color-blood-50: #fbf1f0;
+  --color-blood-100: #f5dcd9;
+  --color-blood-200: #ebb8b2;
+  --color-blood-500: #d9392f;
+  --color-blood-600: #c8302a;
+  --color-blood-700: #a52620;
+  --color-blood-800: #7e1d18;
+
+  /* Turquoise — the app's main colour */
+  --color-pine-50: #e8f6f5;
+  --color-pine-100: #c8ebe8;
+  --color-pine-200: #95d6d1;
+  --color-pine-500: #17a3a0;
+  --color-pine-600: #0f8a88;
+  --color-pine-700: #0b706f;
+  --color-pine-800: #095857;
+}
+
+html:lang(ru) {
+  --font-sans: "Noto Sans", Verdana, "DejaVu Sans", sans-serif;
+  --font-serif: "Noto Sans", Verdana, "DejaVu Sans", sans-serif;
+}
+
+.leaflet-container { font-family: var(--font-sans); background: #e9eeec; }
+
+html, body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-serif { letter-spacing: -0.01em; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: white; }
+  .print-full { height: auto !important; overflow: visible !important; }
+}
