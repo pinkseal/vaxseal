@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLang, tx, srLatin } from "../lib/i18n.jsx";
 import { terms, TERMS_UPDATED } from "../data/terms.js";
+import { sourceList, CONTENT_REVISED } from "../data/sources.js";
 import { Card, SectionLabel, Sheet, BulletList, Icon, ExtLink, formatDate, Chip, Collapsible } from "./ui.jsx";
 
 // ── Phrasebook sheet (RU / EN only) ──
@@ -132,4 +133,20 @@ export function PlaceUpdated({ place, className = "" }) {
   if (!place?.edited || !place.updatedAt) return null;
   const who = place.sourceName || (place.source ? t[SOURCE_KEY[place.source] || "srcOther"] : "");
   return <div className={`text-[12px] text-stone-400 ${className}`}>{t.updatedOn} {formatDate(place.updatedAt.slice(0, 10), lang)}{who ? ` · ${who}` : ""}</div>;
+}
+
+// List of documents a section is based on, with the date of the last medical revision.
+export function SourceList({ keys, className = "" }) {
+  const { t, lang } = useLang();
+  const items = sourceList(keys);
+  if (!items.length) return null;
+  return (
+    <div className={`text-[12px] text-stone-500 leading-relaxed ${className}`}>
+      <div className="font-semibold text-stone-600">{t.sourcesTitle}</div>
+      <ul className="flex flex-col gap-0.5 mt-0.5">
+        {items.map(s => <li key={s.url}><ExtLink href={s.url}>{tx(s.label, lang)}</ExtLink></li>)}
+      </ul>
+      <div className="mt-1">{t.contentRevised}: {formatDate(CONTENT_REVISED, lang)}</div>
+    </div>
+  );
 }

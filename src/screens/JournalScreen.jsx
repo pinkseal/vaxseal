@@ -66,7 +66,7 @@ export default function JournalScreen({ basic, onChange, vaxRecords, donationRec
             <SectionLabel right={<button onClick={onAddDonationClick} className="text-[13px] text-blood-700 font-medium no-print">+ {t.add}</button>}>{t.donationsTitle}</SectionLabel>
             {st.status !== "none" && (
               <div className="text-[13px] text-stone-600 mb-2">
-                {st.status === "eligible" ? t.eligibleNow : `${t.eligibleFrom} ${formatDate(st.next.toISOString().slice(0, 10), lang)}`}
+                {st.status === "eligible" ? `${t.eligibleNow}. ${t.eligibleNowNote}` : `${t.eligibleFrom} ${formatDate(st.next.toISOString().slice(0, 10), lang)}`}
               </div>
             )}
             {sortedDon.length === 0 ? <Card tone="ghost" className="text-[14px] text-stone-500 text-center">{t.noDonationRecords}</Card> : (
