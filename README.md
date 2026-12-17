@@ -53,6 +53,10 @@ npm run dev
   на трёх языках: `/ru/`, `/en/`, `/sr/` и разделы `donation`, `deferrals`, `blood`, `vaccines`,
   `places`, `foreigners` (только RU и EN). Текст берётся из `src/data/`, страницы описаны в `src/seo/pages.js`.
   Боты видят готовый текст, а у людей сверху загружается приложение (язык и вкладка берутся из адреса).
+- Кроме разделов, генерируются страницы под конкретные запросы: `donate-blood-belgrade`, `donate-blood-novi-sad`,
+  `donate-blood-nis` («где сдать кровь в …»), `vaccine-<id>` для каждой карточки из `adultBoosters.js`
+  и `faq` (частые вопросы с разметкой FAQPage). Новый город в `CITIES` или новая вакцина появятся автоматически;
+  для нового города добавь его в `CITY_SLUG`/`CITY_IN` (`src/seo/pages.js`) и в `routeFromPath` (`src/App.jsx`).
 - Там же генерируются `sitemap.xml` (с `hreflang`) и `llms.txt`; `public/robots.txt` разрешает индексацию всем,
   кроме `/api/`. На каждой странице есть `canonical`, `hreflang` и разметка JSON-LD.
 - Админка помечается `noindex`, журнал хранится только в браузере и своего адреса не имеет.

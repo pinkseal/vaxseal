@@ -32,8 +32,12 @@ function routeFromPath() {
   if (typeof window === "undefined") return {};
   const m = window.location.pathname.match(/^\/(ru|en|sr)(?:\/([a-z-]+))?\/?$/);
   if (!m) return {};
-  const tab = { donation: "donation", deferrals: "donation", blood: "donation", vaccines: "vaccines", foreigners: "vaccines", places: "map" }[m[2]];
-  return { lang: m[1], tab };
+  const slug = m[2] || "";
+  const city = { "donate-blood-belgrade": "Beograd", "donate-blood-novi-sad": "Novi Sad", "donate-blood-nis": "Niš" }[slug];
+  const tab = city ? "map"
+    : slug.startsWith("vaccine-") ? "vaccines"
+    : { donation: "donation", deferrals: "donation", blood: "donation", faq: "donation", vaccines: "vaccines", foreigners: "vaccines", places: "map" }[slug];
+  return { lang: m[1], tab, city };
 }
 
 export default function App() {
@@ -78,6 +82,7 @@ export default function App() {
       const route = routeFromPath();
       setLangState(route.lang || (LANGS.includes(savedLang) ? savedLang : detectLang()));
       if (route.tab) setMainTab(route.tab);
+      if (route.city) setMapCity(route.city);
       if (p && p.age) {
         setBasic({ ...emptyBasic, ...p, city: normalizeCity(p.city), chronic: p.chronic || {} });
         setScreen("app");
