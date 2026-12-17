@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
 import { useLang, LangToggle } from "../lib/i18n.jsx";
 import { donationStatus } from "../lib/health.js";
-import { BLOOD_GROUPS, RED_CELL_CAN_GIVE_TO } from "../data/donation.js";
+import { GroupLabel } from "../components/content.jsx";
+import { BLOOD_GROUPS, RED_CELL_CAN_GIVE_TO, bloodGroupName } from "../data/donation.js";
 import { chronicConditionsData, vaccinesData } from "../data/vaccines.js";
 import { CITIES, cityName } from "../data/places.js";
 import { AboutCard } from "../components/brand.jsx";
@@ -37,6 +38,7 @@ export default function JournalScreen({ basic, onChange, vaxRecords, donationRec
               <button onClick={() => setEditBlood(v => !v)} className="w-28 bg-blood-700 text-white flex flex-col items-center justify-center py-4 flex-shrink-0">
                 <span className="text-[10px] uppercase tracking-[0.14em] opacity-75">{t.bloodGroup}</span>
                 <span className="font-serif text-[34px] font-semibold leading-none mt-1">{basic.bloodGroup || "—"}</span>
+                {basic.bloodGroup && <span className="text-[11px] leading-tight mt-1 px-1 text-center opacity-90">{bloodGroupName(basic.bloodGroup, lang)}</span>}
                 <span className="text-[11px] opacity-75 mt-1 no-print">{t.edit}</span>
               </button>
               <div className="flex-1 p-3.5 text-[14px] grid grid-cols-2 gap-y-2 gap-x-3">
@@ -48,7 +50,7 @@ export default function JournalScreen({ basic, onChange, vaxRecords, donationRec
             </div>
             {editBlood && (
               <div className="border-t border-stone-200 p-3 flex flex-wrap gap-1.5 no-print">
-                {BLOOD_GROUPS.map(g => <Chip key={g} active={basic.bloodGroup === g} onClick={() => { onChange({ ...basic, bloodGroup: g }); setEditBlood(false); }} accent="blood">{g}</Chip>)}
+                {BLOOD_GROUPS.map(g => <Chip key={g} active={basic.bloodGroup === g} onClick={() => { onChange({ ...basic, bloodGroup: g }); setEditBlood(false); }} accent="blood"><GroupLabel g={g} /></Chip>)}
                 <Chip active={!basic.bloodGroup} onClick={() => { onChange({ ...basic, bloodGroup: "" }); setEditBlood(false); }}>{t.unknown}</Chip>
               </div>
             )}

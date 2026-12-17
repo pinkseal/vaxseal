@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLang } from "../lib/i18n.jsx";
 import { vaccinesData } from "../data/vaccines.js";
-import { makeCalendarLink } from "../lib/health.js";
+import { makeCalendarLink, makeGoogleCalendarLink, makeIcsUrl, prefersIcs } from "../lib/health.js";
 import { Sheet, Field, inputCls, Button, Chip, Icon, formatDate } from "./ui.jsx";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -100,7 +100,12 @@ export function PlanCard({ plan, onComplete, onDelete }) {
           {isPast && <div className="text-[13px] text-amber-700 font-medium mt-1">{t.datePast}</div>}
           <div className="flex gap-3 mt-2 flex-wrap text-[13px]">
             <button onClick={() => onComplete(plan.id)} className="font-medium text-ink underline underline-offset-2">{t.went}</button>
-            <a href={makeCalendarLink(plan, label)} download={`vaxseal-${plan.id}.ics`} className="text-stone-600 underline underline-offset-2">{t.toCalendar}</a>
+            {prefersIcs()
+              ? <a href={makeIcsUrl(plan, label)} className="text-stone-600 underline underline-offset-2">{t.toCalendar}</a>
+              : <>
+                  <a href={makeGoogleCalendarLink(plan, label)} target="_blank" rel="noopener noreferrer" className="text-stone-600 underline underline-offset-2">{t.toCalendar}</a>
+                  <a href={makeCalendarLink(plan, label)} download={`vaxseal-${plan.id}.ics`} className="text-stone-400 underline underline-offset-2">.ics</a>
+                </>}
             <button onClick={() => onDelete(plan.id)} className="text-stone-400 hover:text-blood-600">{t.delete}</button>
           </div>
         </div>

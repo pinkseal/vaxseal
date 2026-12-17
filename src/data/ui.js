@@ -168,7 +168,7 @@ export const UI = {
   findNearest: T("Найти ближайший пункт", "Find the nearest place", "Pronađi najbližu ustanovu"),
   ambulance: T("Скорая помощь — 194", "Ambulance — 194", "Hitna pomoć — 194"),
   whatSituation: T("Что случилось?", "What happened?", "Šta se dogodilo?"),
-  planVax: T("Запланировать визит", "Plan a visit", "Zakaži posetu"),
+  planVax: T("Напомнить себе о прививке", "Remind me about a vaccine", "Podseti me na vakcinu"),
   myPlans: T("Мои планы", "My plans", "Moji planovi"),
   addPlanTitle: T("Запланировать", "Plan a visit", "Zakaži"),
   planVaxTab: T("Прививка", "Vaccine", "Vakcina"),
