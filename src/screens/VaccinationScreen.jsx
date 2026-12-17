@@ -6,10 +6,10 @@ import { vaccinationImmigrants } from "../data/immigrants.js";
 import { vaccinationPhrases, phraseTips } from "../data/phrases.js";
 import { cityName, mapsLink } from "../data/places.js";
 import { usePlaces } from "../lib/places.jsx";
-import { PhrasesSheet, ImmigrantBlock, NewsFeed, PlaceUpdated } from "../components/content.jsx";
+import { PhrasesSheet, ImmigrantBlock, NewsFeed, PlaceUpdated, SourceList } from "../components/content.jsx";
 import { PlanCard } from "../components/forms.jsx";
-import { adultBoosters, adultNoRecordsText, ADULT_SOURCE } from "../data/adultBoosters.js";
-import { Card, SectionLabel, Tabs, ScreenHeader, Button, Icon, ExtLink, RowButton, Sheet, Collapsible } from "../components/ui.jsx";
+import { adultBoosters, adultNoRecordsText, ADULT_SOURCE_KEYS, ADULT_FIELDS, ADULT_CATEGORIES, vaccineSafety } from "../data/adultBoosters.js";
+import { Card, BulletList, SectionLabel, Tabs, ScreenHeader, Button, Icon, ExtLink, RowButton, Sheet, Collapsible } from "../components/ui.jsx";
 
 function statusCfg(t) {
   return {
@@ -126,6 +126,7 @@ function EmergencySheet({ city, onClose }) {
             <div className="text-[11px] uppercase tracking-wider opacity-80 mb-1">{t.whatToDoNow}</div>
             <div className="text-[15px] leading-relaxed">{sel.action}</div>
           </div>
+          {sel.categories.length > 0 && <BulletList items={sel.categories} />}
           <SectionLabel>{t.neededVaccines}</SectionLabel>
           {sel.vaccines.map((v, i) => (
             <div key={i} className={`bg-white border rounded-lg p-3.5 ${v.critical ? "border-blood-200" : "border-stone-200"}`}>
@@ -140,6 +141,7 @@ function EmergencySheet({ city, onClose }) {
               className="flex items-center justify-center gap-2 bg-blood-600 text-white font-medium py-2.5 rounded-md text-[14px]">{t.findNearest}</a>
           </Card>
           <a href="tel:194" className="text-center text-[15px] font-semibold text-blood-700 py-2">{t.ambulance}</a>
+          <SourceList keys={sel.id === "dog_bite" ? ["whoRabies", "batut2026"] : sel.id === "blood_contact" ? ["whoHivPep", "batut2026"] : ["batut2026"]} />
         </>
       )}
     </Sheet>
@@ -149,23 +151,36 @@ function EmergencySheet({ city, onClose }) {
 function AdultTab({ age }) {
   const { t, lang } = useLang();
   const forYou = b => (b.minAge && age >= b.minAge) || (b.maxAge && age > 0 && age <= b.maxAge);
+  const catLabel = id => tx(ADULT_CATEGORIES.find(c => c.id === id)?.label, lang);
   return (
     <>
       <p className="text-[15px] leading-relaxed text-stone-700">{t.adultIntro}</p>
+      <Collapsible title={t.adultCategoriesTitle}>
+        <dl className="flex flex-col gap-2">
+          {ADULT_CATEGORIES.map(c => (
+            <div key={c.id} className="text-[14px]"><dt className="font-semibold inline">{tx(c.label, lang)}.</dt> <dd className="inline text-stone-700">{tx(c.text, lang)}</dd></div>
+          ))}
+        </dl>
+      </Collapsible>
       {adultBoosters.map(b => (
-        <Collapsible key={b.id} title={tx(b.name, lang)} subtitle={forYou(b) ? t.adultForYou : tx(b.who, lang)}>
+        <Collapsible key={b.id} title={tx(b.name, lang)} subtitle={[catLabel(b.category), forYou(b) ? t.adultForYou : ""].filter(Boolean).join(" · ")}>
           <dl className="flex flex-col gap-3">
-            {[[t.adultWho, b.who], [t.adultSchedule, b.schedule], [t.adultWhy, b.why]].map(([k, v]) => (
-              <div key={k}><dt className="label mb-0.5">{k}</dt><dd className="text-[14px] text-stone-700 leading-relaxed">{tx(v, lang)}</dd></div>
+            {ADULT_FIELDS.filter(([f]) => b[f]).map(([f, label]) => (
+              <div key={f}><dt className="label mb-0.5">{t[label]}</dt><dd className="text-[14px] text-stone-700 leading-relaxed">{tx(b[f], lang)}</dd></div>
             ))}
           </dl>
+        </Collapsible>
+      ))}
+      {vaccineSafety.map(s => (
+        <Collapsible key={s.id} tone="pine" title={tx(s.title, lang)}>
+          <BulletList items={s.items.map(x => tx(x, lang))} />
         </Collapsible>
       ))}
       <Card tone="pine">
         <div className="text-[14px] font-semibold mb-1">{t.adultNoRecords}</div>
         <p className="text-[14px] text-stone-700 leading-relaxed">{tx(adultNoRecordsText, lang)}</p>
       </Card>
-      <p className="text-[12px] text-stone-500">{t.sourceLabel}: {tx(ADULT_SOURCE, lang)}</p>
+      <SourceList keys={ADULT_SOURCE_KEYS} />
     </>
   );
 }

@@ -1,20 +1,21 @@
-import { DONATION_INTERVAL_MONTHS } from "../data/donation.js";
+import { DONATION_INTERVAL_DAYS } from "../data/donation.js";
 
-function addMonths(dateStr, months) {
+function addDays(dateStr, days) {
   const d = new Date(dateStr + "T00:00");
-  d.setMonth(d.getMonth() + months);
+  d.setDate(d.getDate() + days);
   return d;
 }
 
-// Next possible whole-blood donation under the Serbian rule (men 3, women 4 months).
+// Next possible whole-blood donation under the Serbian rule (men 84, women 112 days).
+// Only the interval is checked; other deferrals and the final decision are the doctor's.
 // → { status: "none" | "eligible" | "wait", next?: Date, daysLeft?: number, last?: string }
 export function donationStatus(records, gender) {
   const dated = (records || []).filter(r => r.date && (!r.type || r.type === "whole"))
     .sort((a, b) => b.date.localeCompare(a.date));
   if (dated.length === 0) return { status: "none" };
   const last = dated[0].date;
-  const months = DONATION_INTERVAL_MONTHS[gender] || DONATION_INTERVAL_MONTHS.female;
-  const next = addMonths(last, months);
+  const days = DONATION_INTERVAL_DAYS[gender] || DONATION_INTERVAL_DAYS.female;
+  const next = addDays(last, days);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const daysLeft = Math.ceil((next - today) / 86400000);
   return daysLeft <= 0 ? { status: "eligible", last, next } : { status: "wait", last, next, daysLeft };

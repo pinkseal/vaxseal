@@ -4,15 +4,15 @@
 
 const T = (ru, en, sr) => ({ ru, en, sr });
 
-export const TERMS_UPDATED = "2026-12-16";
+export const TERMS_UPDATED = "2026-12-17";
 
 export const terms = [
   {
     h: T("1. Что это за приложение", "1. What this app is", "1. Šta je ova aplikacija"),
     p: T(
-      "VaxSeal — личный журнал прививок и донорства крови и справочник о том, где и как это сделать в Сербии. Приложение бесплатное и не является медицинским изделием, медицинской картой или официальным документом.",
-      "VaxSeal is a personal logbook of vaccinations and blood donations and a guide to where and how to do both in Serbia. It is free and is not a medical device, a medical record or an official document.",
-      "VaxSeal je lični dnevnik vakcina i davanja krvi i vodič o tome gde i kako to uraditi u Srbiji. Besplatan je i nije medicinsko sredstvo, zdravstveni karton niti zvanični dokument."),
+      "VaxSeal — личный журнал прививок и донорства крови и справочник о том, где и как это сделать в Сербии. Приложение бесплатное и не является медицинским изделием, медицинской картой или официальным документом. Записи в журнале предназначены только для личного пользования и не являются официальной медицинской документацией.",
+      "VaxSeal is a personal logbook of vaccinations and blood donations and a guide to where and how to do both in Serbia. It is free and is not a medical device, a medical record or an official document. Logbook entries are for personal use only and are not official medical records.",
+      "VaxSeal je lični dnevnik vakcina i davanja krvi i vodič o tome gde i kako to uraditi u Srbiji. Besplatan je i nije medicinsko sredstvo, zdravstveni karton niti zvanični dokument. Zapisi u dnevniku su samo za ličnu upotrebu i nisu zvanična medicinska dokumentacija."),
   },
   {
     h: T("2. Это не медицинская консультация", "2. Not medical advice", "2. Ovo nije medicinski savet"),

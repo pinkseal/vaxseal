@@ -3,12 +3,13 @@
 // JavaScript read these; people get the app, which replaces this content.
 import { tx } from "../lib/i18n.jsx";
 import {
-  donationIntro, eligibility, howToSteps, beforeTips, afterTips, permanentDeferrals, temporaryDeferrals,
-  deferralNote, RULES_SOURCE, components, componentsIntro, apheresis, processSteps, recoveryNote,
+  donationIntro, eligibility, eligibilityNote, howToSteps, beforeTips, afterTips, adverseReactions, ironNote,
+  permanentDeferrals, individualDeferrals, temporaryDeferrals, vaccineDeferrals, deferralNote, DONATION_SOURCES,
+  components, componentsIntro, apheresisIntro, apheresisTypes, processSteps, testingNote, recoveryNote, compatNote,
 } from "../data/donation.js";
+import { sourceList, CONTENT_REVISED } from "../data/sources.js";
 import { donationImmigrants, vaccinationImmigrants } from "../data/immigrants.js";
-import { adultBoosters, adultNoRecordsText, ADULT_SOURCE } from "../data/adultBoosters.js";
-import { vaxAndDonation } from "../data/vaccines.js";
+import { adultBoosters, adultNoRecordsText, ADULT_SOURCE_KEYS, ADULT_FIELDS, ADULT_CATEGORIES, vaccineSafety } from "../data/adultBoosters.js";
 import { PLACES, CITIES, cityName } from "../data/places.js";
 import { UI } from "../data/ui.js";
 
@@ -47,9 +48,9 @@ export const PAGES = [
     title: T("Медотводы от донорства крови в Сербии — VaxSeal", "Blood donation deferrals in Serbia — VaxSeal", "Razlozi za odbijanje davalaca krvi u Srbiji — VaxSeal"),
     h1: T("Медотводы от донорства крови в Сербии", "Blood donation deferrals in Serbia", "Razlozi za odbijanje davalaca krvi u Srbiji"),
     description: T(
-      "Постоянные и временные противопоказания к сдаче крови по сербскому Правилнику (Сл. гласник РС 89/2012): болезни, прививки, татуировки, операции.",
-      "Permanent and temporary deferrals for blood donors under the Serbian rulebook (Official Gazette 89/2012): illnesses, vaccines, tattoos, surgery.",
-      "Trajni i privremeni razlozi za odbijanje davalaca krvi po Pravilniku (Sl. glasnik RS 89/2012): bolesti, vakcine, tetovaže, operacije.",
+      "Временные, постоянные и индивидуальные противопоказания к сдаче крови по сербскому Правилнику о даваоцима крви (Сл. гласник РС 6/2019, 54/2026): болезни, прививки, процедуры, беременность.",
+      "Temporary, permanent and case-by-case deferrals for blood donors under the Serbian Rulebook on blood donors (Official Gazette 6/2019, 54/2026): illnesses, vaccines, procedures, pregnancy.",
+      "Privremeni, trajni i pojedinačno procenjivani razlozi za odbijanje davalaca po Pravilniku o davaocima krvi (Sl. glasnik RS 6/2019, 54/2026): bolesti, vakcine, zahvati, trudnoća.",
     ),
   },
   {
@@ -57,19 +58,19 @@ export const PAGES = [
     title: T("Компоненты крови и процедура донации — VaxSeal", "Blood components and the donation procedure — VaxSeal", "Komponente krvi i postupak davanja — VaxSeal"),
     h1: T("Компоненты крови и процедура сдачи", "Blood components and the donation procedure", "Komponente krvi i postupak davanja"),
     description: T(
-      "Эритроциты, плазма и тромбоциты: кому они нужны и сколько хранятся. Как проходит сдача крови и аферез в Сербии.",
-      "Red cells, plasma and platelets: who needs them and how long they keep. What happens during whole-blood donation and apheresis in Serbia.",
-      "Eritrociti, plazma i trombociti: kome su potrebni i koliko traju. Kako izgleda davanje krvi i afereza u Srbiji.",
+      "Эритроциты, плазма и тромбоциты: кому они нужны и как хранятся. Как проходит сдача крови, виды афереза, восстановление и совместимость групп крови.",
+      "Red cells, plasma and platelets: who needs them and how they are stored. The donation procedure, types of apheresis, recovery and blood group compatibility.",
+      "Eritrociti, plazma i trombociti: kome su potrebni i kako se čuvaju. Postupak davanja, vrste afereze, oporavak i kompatibilnost krvnih grupa.",
     ),
   },
   {
     slug: "vaccines",
-    title: T("Ревакцинация взрослых в Сербии — VaxSeal", "Adult vaccine boosters in Serbia — VaxSeal", "Revakcinacija odraslih u Srbiji — VaxSeal"),
-    h1: T("Какие прививки взрослым нужно повторить", "Vaccines adults should repeat or catch up on", "Koje vakcine odrasli treba da ponove"),
+    title: T("Вакцинация взрослых в Сербии — VaxSeal", "Adult vaccination in Serbia — VaxSeal", "Vakcinacija odraslih u Srbiji — VaxSeal"),
+    h1: T("Вакцинация взрослых", "Adult vaccination", "Vakcinacija odraslih"),
     description: T(
-      "Столбняк и дифтерия, коклюш, корь, гепатит B, грипп, пневмококк, ветрянка, ВПЧ: схемы для взрослых по сербскому Правилнику 2023 и где привиться.",
-      "Tetanus and diphtheria, pertussis, measles, hepatitis B, flu, pneumococcus, chickenpox and HPV: adult schedules under the 2023 Serbian rulebook and where to get vaccinated.",
-      "Tetanus i difterija, veliki kašalj, male boginje, hepatitis B, grip, pneumokok, ovčije boginje i HPV: šeme za odrasle po Pravilniku 2023 i gde se vakcinisati.",
+      "Прививки для взрослых в Сербии: столбняк и коклюш, гепатиты A и B, корь, грипп, пневмококк, ВПЧ, зостер, RSV, вакцины для поездок. Схемы, противопоказания, донорство после прививки, экстренная профилактика.",
+      "Adult vaccines in Serbia: tetanus and pertussis, hepatitis A and B, measles, flu, pneumococcus, HPV, shingles, RSV and travel vaccines. Schedules, contraindications, donating after vaccination, emergency prophylaxis.",
+      "Vakcine za odrasle u Srbiji: tetanus i veliki kašalj, hepatitis A i B, male boginje, grip, pneumokok, HPV, zoster, RSV i vakcine za putovanja. Šeme, kontraindikacije, davanje krvi posle vakcine.",
     ),
   },
   {
@@ -102,12 +103,15 @@ const NAV = {
   donation: T("Как стать донором", "How to donate", "Kako dati krv"),
   deferrals: T("Медотводы", "Deferrals", "Odbijanja"),
   blood: T("Компоненты и процедура", "Components & procedure", "Komponente i postupak"),
-  vaccines: T("Ревакцинация взрослых", "Adult boosters", "Revakcinacija odraslih"),
+  vaccines: T("Вакцинация взрослых", "Adult vaccination", "Vakcinacija odraslih"),
   foreigners: T("Иностранцам", "For foreigners", ""),
   places: T("Пункты", "Places", "Punktovi"),
 };
 const OPEN_APP = T("Открыть приложение", "Open the app", "Otvori aplikaciju");
-const SOURCE = T("Источник", "Source", "Izvor");
+const sources = (keys, lang) => `<h2>${esc(t("sourcesTitle", lang))}</h2>
+<ul>${sourceList(keys).map(s => `<li><a href="${esc(s.url)}" rel="noopener">${esc(tx(s.label, lang))}</a></li>`).join("")}</ul>
+<p>${esc(t("contentRevised", lang))}: ${CONTENT_REVISED}</p>`;
+const rows = (list, lang) => `<ul>${list.map(r => `<li>${esc(tx(r.what, lang))}: ${esc(tx(r.period, lang))}${r.from ? ` (${esc(tx(r.from, lang))})` : ""}</li>`).join("")}</ul>`;
 
 function sectionDonation(lang) {
   const where = PLACES.filter(p => p.kind === "donation" || p.kind === "mobile");
@@ -117,20 +121,24 @@ function sectionDonation(lang) {
 <ol>${howToSteps.map(s => `<li><strong>${esc(tx(s.title, lang))}.</strong> ${esc(tx(s.text, lang))}</li>`).join("")}</ol>
 <h2>${esc(t("eligibilityTitle", lang))}</h2>
 <dl>${eligibility.map(r => `<dt>${esc(tx(r.k, lang))}</dt><dd>${esc(tx(r.v, lang))}</dd>`).join("")}</dl>
+<p>${esc(tx(eligibilityNote, lang))}</p>
 <h2>${esc(t("beforeTitle", lang))}</h2>${ul(beforeTips.map(x => tx(x, lang)))}
 <h2>${esc(t("afterTitle", lang))}</h2>${ul(afterTips.map(x => tx(x, lang)))}
-<h2>${esc(t("whereDonate", lang))}</h2>${placesList(where, lang)}`;
+<h2>${esc(t("reactionsTitle", lang))}</h2>${ul(adverseReactions.map(r => `${tx(r.what, lang)}: ${tx(r.action, lang)}`))}
+<h2>${esc(t("ironTitle", lang))}</h2><p>${esc(tx(ironNote, lang))}</p>
+<h2>${esc(t("whereDonate", lang))}</h2>${placesList(where, lang)}
+${sources(DONATION_SOURCES.how, lang)}`;
 }
 
 function sectionDeferrals(lang) {
   return `
 <p>${esc(t("deferralsIntro", lang))}</p>
-<h2>${esc(t("temporaryTitle", lang))}</h2>
-<ul>${temporaryDeferrals.map(r => `<li>${esc(tx(r.what, lang))}: ${esc(tx(r.period, lang))}</li>`).join("")}</ul>
+<h2>${esc(t("temporaryTitle", lang))}</h2>${rows(temporaryDeferrals, lang)}
+<h2>${esc(t("vaccineDeferralsTitle", lang))}</h2>${rows(vaccineDeferrals, lang)}
+<h2>${esc(t("individualTitle", lang))}</h2>${ul(individualDeferrals.map(r => `${tx(r.what, lang)}: ${tx(r.text, lang)}`))}
 <h2>${esc(t("permanentTitle", lang))}</h2>${ul(permanentDeferrals.map(x => tx(x, lang)))}
-<h2>${esc(tx(vaxAndDonation.title, lang))}</h2><p>${esc(tx(vaxAndDonation.text, lang))}</p>
 <p>${esc(tx(deferralNote, lang))}</p>
-<p>${esc(tx(SOURCE, lang))}: ${esc(tx(RULES_SOURCE, lang))}</p>`;
+${sources(DONATION_SOURCES.deferrals, lang)}`;
 }
 
 function sectionBlood(lang) {
@@ -141,19 +149,23 @@ ${components.map(c => `<h3>${esc(tx(c.name, lang))}</h3><p>${esc(t("storage", la
 <h2>${esc(t("processTitle", lang))}</h2>
 <ol>${processSteps.map(s => `<li><strong>${esc(tx(s.t, lang))}</strong>${s.m ? ` (${esc(s.m)})` : ""}: ${esc(tx(s.x, lang))}</li>`).join("")}</ol>
 <p>${esc(tx(recoveryNote, lang))}</p>
-<h2>${esc(t("apheresisTitle", lang))}</h2><p>${esc(tx(apheresis, lang))}</p>`;
+<h2>${esc(t("testingTitle", lang))}</h2><p>${esc(tx(testingNote, lang))}</p>
+<h2>${esc(t("apheresisTitle", lang))}</h2><p>${esc(tx(apheresisIntro, lang))}</p>
+${apheresisTypes.map(a => `<h3>${esc(tx(a.name, lang))}</h3><p>${esc(tx(a.text, lang))}</p>`).join("")}
+<h2>${esc(t("compatTitle", lang))}</h2><p>${esc(tx(compatNote, lang))}</p>
+${sources(DONATION_SOURCES.blood, lang)}`;
 }
 
 function sectionVaccines(lang) {
   const where = PLACES.filter(p => p.kind === "vaccination");
   return `
 <p>${esc(t("adultIntro", lang))}</p>
+<h2>${esc(t("adultCategoriesTitle", lang))}</h2>${ul(ADULT_CATEGORIES.map(c => `${tx(c.label, lang)}: ${tx(c.text, lang)}`))}
 ${adultBoosters.map(b => `<h2>${esc(tx(b.name, lang))}</h2>
-<p><strong>${esc(t("adultWho", lang))}:</strong> ${esc(tx(b.who, lang))}</p>
-<p><strong>${esc(t("adultSchedule", lang))}:</strong> ${esc(tx(b.schedule, lang))}</p>
-<p><strong>${esc(t("adultWhy", lang))}:</strong> ${esc(tx(b.why, lang))}</p>`).join("")}
+${ADULT_FIELDS.filter(([f]) => b[f]).map(([f, label]) => `<p><strong>${esc(t(label, lang))}:</strong> ${esc(tx(b[f], lang))}</p>`).join("\n")}`).join("")}
+${vaccineSafety.map(s => `<h2>${esc(tx(s.title, lang))}</h2>${ul(s.items.map(x => tx(x, lang)))}`).join("")}
 <h2>${esc(t("adultNoRecords", lang))}</h2><p>${esc(tx(adultNoRecordsText, lang))}</p>
-<p>${esc(tx(SOURCE, lang))}: ${esc(tx(ADULT_SOURCE, lang))}</p>
+${sources(ADULT_SOURCE_KEYS, lang)}
 <h2>${esc(t("whereTitle", lang))}</h2>${placesList(where, lang)}`;
 }
 

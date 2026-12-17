@@ -3,16 +3,17 @@ import { useLang, tx, LangToggle, hasImmigrantContent, srLatin } from "../lib/i1
 import { donationStatus } from "../lib/health.js";
 import { activeRecs } from "../lib/api.js";
 import {
-  donationIntro, eligibility, howToSteps, beforeTips, afterTips, permanentDeferrals, temporaryDeferrals,
-  deferralNote, RULES_SOURCE, components, componentsIntro, apheresis, processSteps, recoveryNote,
-  RED_CELL_CAN_GIVE_TO, BLOOD_GROUPS, fallbackMobilePoints, ITKS_URL,
+  donationIntro, eligibility, eligibilityNote, howToSteps, beforeTips, afterTips, adverseReactions, ironNote,
+  permanentDeferrals, individualDeferrals, temporaryDeferrals, vaccineDeferrals, deferralNote, DONATION_SOURCES,
+  components, componentsIntro, apheresisIntro, apheresisTypes, processSteps, testingNote, recoveryNote,
+  RED_CELL_CAN_GIVE_TO, BLOOD_GROUPS, PLASMA_CAN_GIVE_TO, ABO_GROUPS, aboOf, compatNote, fallbackMobilePoints, ITKS_URL,
 } from "../data/donation.js";
 import { donationImmigrants } from "../data/immigrants.js";
 import { donationPhrases, phraseTips } from "../data/phrases.js";
-import { chronicConditionsData, vaxAndDonation } from "../data/vaccines.js";
+import { chronicConditionsData } from "../data/vaccines.js";
 import { cityName, mapsLink } from "../data/places.js";
 import { usePlaces } from "../lib/places.jsx";
-import { PhrasesSheet, ImmigrantBlock, NewsFeed, NewsItem, PlaceUpdated } from "../components/content.jsx";
+import { PhrasesSheet, ImmigrantBlock, NewsFeed, NewsItem, PlaceUpdated, SourceList } from "../components/content.jsx";
 import { PlanCard } from "../components/forms.jsx";
 import { Card, SectionLabel, Tabs, ScreenHeader, BulletList, Icon, ExtLink, RowButton, Collapsible, formatDate } from "../components/ui.jsx";
 
@@ -28,7 +29,12 @@ function StatusCard({ basic, donationRecords, onLogDonation, onPlan }) {
         </div>
         <div className="min-w-0">
           {st.status === "none" && <div className="text-[14px] leading-snug opacity-95">{t.noDonationsYet}</div>}
-          {st.status === "eligible" && <div className="font-serif text-[19px] font-semibold">{t.eligibleNow}</div>}
+          {st.status === "eligible" && (
+            <>
+              <div className="font-serif text-[19px] font-semibold leading-tight">{t.eligibleNow}</div>
+              <div className="text-[12px] opacity-85 leading-snug mt-1">{t.eligibleNowNote}</div>
+            </>
+          )}
           {st.status === "wait" && (
             <>
               <div className="text-[13px] opacity-80">{t.eligibleFrom}</div>
@@ -77,10 +83,24 @@ function HowTab({ basic, onOpenMap, onOpenPhrases }) {
             </div>
           ))}
         </dl>
+        <p className="text-[13px] text-stone-500 leading-relaxed mt-2">{tx(eligibilityNote, lang)}</p>
       </Collapsible>
 
       <Collapsible title={t.beforeTitle}><BulletList items={beforeTips.map(x => tx(x, lang))} /></Collapsible>
       <Collapsible title={t.afterTitle}><BulletList items={afterTips.map(x => tx(x, lang))} /></Collapsible>
+      <Collapsible tone="blood" title={t.reactionsTitle}>
+        <div className="divide-y divide-blood-100">
+          {adverseReactions.map((r, i) => (
+            <div key={i} className="py-2 text-[14px]">
+              <div className={`font-semibold ${r.urgent ? "text-blood-700" : "text-ink"}`}>{tx(r.what, lang)}</div>
+              <div className="text-stone-700 leading-relaxed">{tx(r.action, lang)}</div>
+            </div>
+          ))}
+        </div>
+      </Collapsible>
+      <Collapsible title={t.ironTitle}>
+        <p className="text-[14px] text-stone-700 leading-relaxed">{tx(ironNote, lang)}</p>
+      </Collapsible>
 
       {hasImmigrantContent(lang) && (
         <>
@@ -107,7 +127,25 @@ function HowTab({ basic, onOpenMap, onOpenPhrases }) {
           </div>
         </Collapsible>
       )}
+      <SourceList keys={DONATION_SOURCES.how} />
     </>
+  );
+}
+
+function DeferralRows({ rows }) {
+  const { t, lang } = useLang();
+  return (
+    <div className="divide-y divide-stone-100">
+      {rows.map((r, i) => (
+        <div key={i} className="flex justify-between gap-4 py-2 text-[14px]">
+          <span className="text-stone-700">{tx(r.what, lang)}</span>
+          <span className="text-right flex-shrink-0 max-w-[45%]">
+            <span className="block text-ink font-semibold">{tx(r.period, lang)}</span>
+            {r.from && <span className="block text-[12px] text-stone-500 leading-snug">{tx(r.from, lang)}</span>}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -126,11 +164,17 @@ function DeferralsTab({ basic }) {
         </Card>
       )}
       <Collapsible title={t.temporaryTitle} subtitle={`${temporaryDeferrals.length}`}>
-        <div className="divide-y divide-stone-100">
-          {temporaryDeferrals.map((r, i) => (
-            <div key={i} className="flex justify-between gap-4 py-2 text-[14px]">
-              <span className="text-stone-700">{tx(r.what, lang)}</span>
-              <span className="text-ink font-semibold text-right flex-shrink-0 max-w-[42%]">{tx(r.period, lang)}</span>
+        <DeferralRows rows={temporaryDeferrals} />
+      </Collapsible>
+      <Collapsible title={t.vaccineDeferralsTitle} subtitle={`${vaccineDeferrals.length}`}>
+        <DeferralRows rows={vaccineDeferrals} />
+      </Collapsible>
+      <Collapsible tone="amber" title={t.individualTitle} subtitle={`${individualDeferrals.length}`}>
+        <div className="flex flex-col gap-3">
+          {individualDeferrals.map((r, i) => (
+            <div key={i} className="text-[14px]">
+              <div className="font-semibold text-ink">{tx(r.what, lang)}</div>
+              <div className="text-stone-700 leading-relaxed">{tx(r.text, lang)}</div>
             </div>
           ))}
         </div>
@@ -138,15 +182,14 @@ function DeferralsTab({ basic }) {
       <Collapsible tone="blood" title={t.permanentTitle} subtitle={`${permanentDeferrals.length}`}>
         <BulletList items={permanentDeferrals.map(x => tx(x, lang))} />
       </Collapsible>
-      <Collapsible title={tx(vaxAndDonation.title, lang)}>
-        <p className="text-[14px] text-stone-700 leading-relaxed">{tx(vaxAndDonation.text, lang)}</p>
-      </Collapsible>
-      <p className="text-[13px] text-stone-500 leading-relaxed">
-        {tx(deferralNote, lang)}<br />
-        {t.sourceLabel}: <ExtLink href={RULES_SOURCE.url}>{tx(RULES_SOURCE.label, lang)}</ExtLink>
-      </p>
+      <p className="text-[13px] text-stone-500 leading-relaxed">{tx(deferralNote, lang)}</p>
+      <SourceList keys={DONATION_SOURCES.deferrals} />
     </>
   );
+}
+
+function GroupChip({ g, on }) {
+  return <span className={`px-2.5 py-1 rounded-md text-[14px] font-medium tabular border ${on ? "bg-blood-600 border-blood-600 text-white" : "border-stone-200 text-stone-300"}`}>{g}</span>;
 }
 
 function BloodTab({ basic }) {
@@ -181,18 +224,40 @@ function BloodTab({ basic }) {
         </ol>
         <p className="text-[14px] text-stone-600 leading-relaxed mt-4">{tx(recoveryNote, lang)}</p>
       </Collapsible>
+      <Collapsible tone="amber" title={t.testingTitle}>
+        <p className="text-[14px] text-stone-700 leading-relaxed">{tx(testingNote, lang)}</p>
+      </Collapsible>
       <Collapsible title={t.apheresisTitle}>
-        <p className="text-[14px] text-stone-700 leading-relaxed">{tx(apheresis, lang)}</p>
+        <p className="text-[14px] text-stone-700 leading-relaxed">{tx(apheresisIntro, lang)}</p>
+        <div className="flex flex-col gap-3 mt-3">
+          {apheresisTypes.map((a, i) => (
+            <div key={i}>
+              <div className="text-[15px] font-bold text-blood-700">{tx(a.name, lang)}</div>
+              <div className="text-[14px] text-stone-700 leading-relaxed mt-0.5">{tx(a.text, lang)}</div>
+            </div>
+          ))}
+        </div>
       </Collapsible>
       <Collapsible title={t.compatTitle} subtitle={basic.bloodGroup || ""}>
         {compat ? (
-          <div className="flex flex-wrap gap-1.5">
-            {BLOOD_GROUPS.map(g => (
-              <span key={g} className={`px-2.5 py-1 rounded-md text-[14px] font-medium tabular border ${compat.includes(g) ? "bg-blood-600 border-blood-600 text-white" : "border-stone-200 text-stone-300"}`}>{g}</span>
-            ))}
+          <div className="flex flex-col gap-3">
+            <div>
+              <div className="label mb-1.5">{t.compatRed}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {BLOOD_GROUPS.map(g => <GroupChip key={g} g={g} on={compat.includes(g)} />)}
+              </div>
+            </div>
+            <div>
+              <div className="label mb-1.5">{t.compatPlasma}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {ABO_GROUPS.map(g => <GroupChip key={g} g={g} on={(PLASMA_CAN_GIVE_TO[aboOf(basic.bloodGroup)] || []).includes(g)} />)}
+              </div>
+            </div>
           </div>
         ) : <p className="text-[14px] text-stone-500">{t.compatUnknown}</p>}
+        <p className="text-[13px] text-stone-500 leading-relaxed mt-3">{tx(compatNote, lang)}</p>
       </Collapsible>
+      <SourceList keys={DONATION_SOURCES.blood} />
     </>
   );
 }

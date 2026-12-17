@@ -76,10 +76,11 @@ ${urls.map(entry).join("\n")}
 
   // llms.txt: a short map of the site for AI assistants (https://llmstxt.org)
   const { tx } = await vite.ssrLoadModule("/src/lib/i18n.jsx");
+  const { CONTENT_REVISED } = await vite.ssrLoadModule("/src/data/sources.js");
   const list = lang => pagesFor(lang).map(p => `- [${tx(p.h1, lang)}](${SITE}${pagePath(lang, p.slug)}): ${tx(p.description, lang)}`).join("\n");
   await fs.writeFile(path.join(DIST, "llms.txt"), `# VaxSeal
 
-> Free web app (no sign-up) for people living in Serbia, including foreigners: a personal vaccination and blood donation logbook, plus practical guidance on donating blood in Serbia (requirements, Serbian deferral rules, mobile drives of the Blood Transfusion Institute of Serbia), adult vaccine boosters and where to go. Available in English, Russian and Serbian. Reference information only, not medical advice; the final decision is always the doctor's.
+> Free web app (no sign-up) for people living in Serbia, including foreigners: a personal vaccination and blood donation logbook, plus practical guidance on donating blood in Serbia (requirements, Serbian deferral rules, mobile drives of the Blood Transfusion Institute of Serbia), adult vaccination and where to go. Available in English, Russian and Serbian. Reference information only, not medical advice; the final decision is always the doctor's.
 
 The personal logbook is stored only in the user's browser (localStorage); it is never sent to a server.
 
@@ -93,9 +94,14 @@ ${list("ru")}
 ${list("sr")}
 
 ## Sources
-- Pravilnik o kriterijumima za izbor davalaca krvi, Sl. glasnik RS 89/2012 (blood donor deferrals)
-- Pravilnik o programu obavezne i preporučene imunizacije stanovništva, Sl. glasnik RS 23/2023 (adult vaccines)
+- Pravilnik o davaocima krvi, Sl. glasnik RS 6/2019, izmene 54/2026 (blood donor criteria and deferrals): https://pravno-informacioni-sistem.rs/SlGlasnikPortal/reg/viewAct/42d41c3d-702e-4f64-b06e-ceecc9021342
+- Red Cross of Serbia, donor criteria: https://ddk.redcross.org.rs/Internal/Kriterijumi
+- Batut, immunisation guidance 2026: https://www.batut.org.rs/index.php?content=3157
+- Pravilnik o programu imunizacije 2027–2029, Sl. glasnik RS 71/2026 (adult vaccines): https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/pravilnik/2026/71/4/reg
 - Blood Transfusion Institute of Serbia: https://itks.rs
+- Medical background (not Serbian rules): WHO donor selection and vaccine position papers, EDQM Guide to blood components, American Red Cross
+
+Medical texts were revised after a doctor's review on ${CONTENT_REVISED}.
 `);
 
   console.log(`prerendered ${urls.length} pages, sitemap.xml, llms.txt`);

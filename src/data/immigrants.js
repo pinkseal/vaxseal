@@ -7,10 +7,10 @@ export const donationImmigrants = {
   withPermit: {
     label: { ru: "С ВНЖ (боравак)", en: "With a residence permit (boravak)" },
     items: [
-      { ru: "Можно стать донором, если ты живёшь в Сербии и у тебя есть действующий временный или постоянный ВНЖ. Центры ориентируются на тех, кто здесь больше 6 месяцев: так тебя можно позвать снова и связаться, если анализ покажет проблему.", en: "You can donate if you live in Serbia and hold a valid temporary or permanent residence permit. Centres expect people who have been here for more than 6 months, so they can invite you again and reach you if a test shows a problem." },
+      { ru: "Медицинская пригодность и административный допуск — разные вещи. Центры различают туристов, временное и постоянное проживание; какие документы и какой срок проживания нужны, решает конкретный центр — уточни до визита. Обычно ориентируются на тех, кто живёт здесь давно: так с донором можно связаться, если анализ покажет проблему.", en: "Being medically fit and being administratively accepted are different things. Centres distinguish tourists, temporary and permanent residents; each centre decides which documents and length of stay it requires, so check before you go. They usually expect people who have lived here for a while, so they can reach you if a test shows a problem." },
       { ru: "Анкета на сербском. Попроси помочь на регистрации или заранее посмотри русский образец анкеты Красного Креста Сербии.", en: "The questionnaire is in Serbian. Ask for help at registration; a translated sample is available from the Red Cross of Serbia." },
       { ru: "Если работаешь в Сербии официально, по справке (potvrda) день донации — оплачиваемый выходной, обычно и следующий день тоже. Уточни у работодателя.", en: "If you're formally employed in Serbia, the certificate (potvrda) gives you a paid day off on donation day, usually the next day too. Check with your employer." },
-      { ru: "Медицинская страховка для донации не нужна, сдача и анализы бесплатны.", en: "You don't need health insurance to donate; the donation and tests are free." },
+      { ru: "Сдача крови бесплатна. Донация — не способ бесплатно провериться на инфекции: из-за «диагностического окна» недавнюю инфекцию анализы могут не показать.", en: "Donating is free. It is not a way to get tested for free: because of the window period, tests may miss a recent infection." },
     ],
   },
   withoutPermit: {
@@ -39,7 +39,7 @@ export const vaccinationImmigrants = {
     label: { ru: "С ВНЖ и страховкой", en: "With a permit and health insurance" },
     items: [
       { ru: "Работаешь по контракту, открыл ИП (preduzetnik) или вписан в страховку члена семьи — у тебя есть обязательная страховка RFZO и личный номер страхователя (LBO).", en: "If you're employed, registered as an entrepreneur (preduzetnik) or covered by a family member, you have mandatory RFZO insurance and an insurance number (LBO)." },
-      { ru: "Выбери терапевта (izabrani lekar) в Доме здравља по месту жительства. Прививки по госпрограмме — Td, КПК, гепатит B для групп риска, грипп для групп риска — бесплатно.", en: "Register with a GP (izabrani lekar) at your local Dom zdravlja. Vaccines in the national programme (Td, MMR, hepatitis B for risk groups, flu for risk groups) are free." },
+      { ru: "Выбери терапевта (izabrani lekar) в Доме здравља по месту жительства. Бесплатна ли конкретная прививка, зависит от программы иммунизации, показаний, твоего правового статуса и страховки: ВНЖ, частная страховка и RFZO — не одно и то же. Уточни у врача.", en: "Register with a GP (izabrani lekar) at your local Dom zdravlja. Whether a given vaccine is free depends on the immunisation programme, your medical indication, legal status and insurance: a residence permit, private insurance and RFZO cover are not the same thing. Ask your doctor." },
       { ru: "Дети, которые живут в Сербии, прививаются по сербскому календарю. Для садика и школы нужна справка о прививках.", en: "Children living in Serbia follow the Serbian schedule. Kindergartens and schools ask for a vaccination certificate." },
     ],
   },
@@ -61,7 +61,7 @@ export const vaccinationImmigrants = {
     items: [
       { ru: "Паспорт и карта ВНЖ", en: "Passport and residence permit card" },
       { ru: "Здравствена картица или подтверждение страховки (для бесплатных прививок)", en: "Health insurance card or proof of insurance (for free vaccines)" },
-      { ru: "Старый прививочный сертификат. Для садика и школы — с переводом судебного переводчика", en: "Your old vaccination record; for kindergarten and school, with a certified translation" },
+      { ru: "Старые записи о прививках. Нужен ли перевод (и какой) — зависит от учреждения. Если записей нет, врач решает: анализ на антитела или догоняющая вакцинация", en: "Your old vaccination records. Whether a translation is needed, and what kind, depends on the institution. With no records, the doctor decides between an antibody test and catch-up vaccination" },
       { ru: "Для детей — свидетельство о рождении", en: "Birth certificate for children" },
     ],
   },
