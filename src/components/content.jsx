@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLang, tx, srLatin } from "../lib/i18n.jsx";
 import { terms, TERMS_UPDATED } from "../data/terms.js";
 import { sourceList, CONTENT_REVISED } from "../data/sources.js";
+import { bloodGroupName } from "../data/donation.js";
 import { Card, SectionLabel, Sheet, BulletList, Icon, ExtLink, formatDate, Chip, Collapsible } from "./ui.jsx";
 
 // ── Phrasebook sheet (RU / EN only) ──
@@ -148,5 +149,16 @@ export function SourceList({ keys, className = "" }) {
       </ul>
       <div className="mt-1">{t.contentRevised}: {formatDate(CONTENT_REVISED, lang)}</div>
     </div>
+  );
+}
+
+// Blood group chip text: "0−" plus its spoken name ("первая отрицательная").
+export function GroupLabel({ g }) {
+  const { lang } = useLang();
+  return (
+    <span className="flex flex-col items-start leading-tight">
+      <span className="tabular">{g}</span>
+      <span className="text-[11px] font-normal opacity-80">{bloodGroupName(g, lang)}</span>
+    </span>
   );
 }

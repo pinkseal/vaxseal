@@ -265,6 +265,19 @@ export const RED_CELL_CAN_GIVE_TO = {
 // Plasma goes the other way round: AB plasma suits everyone, 0 plasma only 0.
 export const ABO_GROUPS = ["0", "A", "B", "AB"];
 export const PLASMA_CAN_GIVE_TO = { "0": ["0"], A: ["A", "0"], B: ["B", "0"], AB: ["0", "A", "B", "AB"] };
+// Spoken names: in Russian groups are numbered (0 = first, A = second,
+// B = third, AB = fourth), so "0−" is "первая отрицательная".
+const GROUP_WORDS = {
+  ru: { "0": "первая", A: "вторая", B: "третья", AB: "четвёртая", pos: "положительная", neg: "отрицательная" },
+  en: { "0": "O", A: "A", B: "B", AB: "AB", pos: "positive", neg: "negative" },
+  sr: { "0": "nulta", A: "A", B: "B", AB: "AB", pos: "pozitivna", neg: "negativna" },
+};
+export function bloodGroupName(group, lang) {
+  if (!group) return "";
+  const w = GROUP_WORDS[lang] || GROUP_WORDS.en;
+  const abo = group.replace(/[+−-]/g, "");
+  return `${w[abo]} ${group.endsWith("+") ? w.pos : w.neg}`;
+}
 export const aboOf = group => (group ? group.replace(/[+−-]/g, "") : "");
 
 export const compatNote = d(
