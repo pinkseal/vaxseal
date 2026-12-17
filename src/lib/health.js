@@ -36,3 +36,32 @@ export function makeCalendarLink(plan, title) {
   ].filter(Boolean).join("\r\n");
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
 }
+
+// Google Calendar "new event" page: opens the Calendar app on Android and the
+// web calendar elsewhere, with the event filled in (Serbian time zone).
+export function makeGoogleCalendarLink(plan, title) {
+  const d = plan.date.replace(/-/g, "");
+  const [hh, mm] = (plan.time || "09:00").split(":");
+  const endH = String(Math.min(23, parseInt(hh, 10) + 1)).padStart(2, "0");
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${d}T${hh}${mm}00/${d}T${endH}${mm}00`,
+    ctz: "Europe/Belgrade",
+    details: "VaxSeal",
+  });
+  if (plan.clinic) q.set("location", plan.clinic);
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+
+// Event served by /api/ics as text/calendar: iPhone Safari opens it straight
+// in Apple Calendar's "Add event" sheet.
+export function makeIcsUrl(plan, title) {
+  const q = new URLSearchParams({ title, date: plan.date, time: plan.time || "09:00" });
+  if (plan.clinic) q.set("location", plan.clinic);
+  return `/api/ics?${q}`;
+}
+
+// iPhone, iPad and Mac use Apple Calendar.
+export const prefersIcs = () =>
+  typeof navigator !== "undefined" && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
