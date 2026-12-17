@@ -4,7 +4,7 @@
 import { tx } from "../lib/i18n.jsx";
 import {
   donationIntro, eligibility, eligibilityNote, howToSteps, beforeTips, afterTips, adverseReactions, ironNote,
-  permanentDeferrals, individualDeferrals, temporaryDeferrals, vaccineDeferrals, deferralNote, DONATION_SOURCES,
+  permanentDeferrals, individualDeferrals, temporaryDeferrals, vaccineDeferrals, deferralNote, DONATION_SOURCES, ITKS_URL,
   components, componentsIntro, apheresisIntro, apheresisTypes, processSteps, testingNote, recoveryNote, compatNote,
 } from "../data/donation.js";
 import { sourceList, CONTENT_REVISED } from "../data/sources.js";
@@ -25,7 +25,7 @@ const t = (key, lang) => tx(UI[key], lang);
 export const PAGES = [
   {
     slug: "",
-    title: T("VaxSeal — журнал прививок и донорства крови в Сербии", "VaxSeal — vaccination and blood donation logbook for Serbia", "VaxSeal — dnevnik vakcina i davanja krvi u Srbiji"),
+    title: T("Донорство крови и прививки в Сербии — журнал, пункты, медотводы | VaxSeal", "Blood donation and vaccination in Serbia — logbook, sites, deferrals | VaxSeal", "Davanje krvi i vakcinacija u Srbiji — dnevnik, punktovi, odbijanja | VaxSeal"),
     h1: T("Журнал прививок и донорства в Сербии", "Vaccination and blood donation logbook for Serbia", "Dnevnik vakcina i davanja krvi u Srbiji"),
     description: T(
       "Бесплатное приложение без регистрации: где и как сдать кровь в Сербии, медотводы, мобильные пункты, прививки для взрослых, информация для иностранцев.",
@@ -96,6 +96,57 @@ export const PAGES = [
   },
 ];
 
+// ── Long-tail pages: one per city, one per adult vaccine, and an FAQ ──
+// Each answers one kind of search ("где сдать кровь в Нише", "прививка от
+// столбняка взрослому", "можно ли сдавать кровь после татуировки") with text
+// taken from src/data — nothing here adds new medical claims.
+const CITY_SLUG = { Beograd: "belgrade", "Novi Sad": "novi-sad", "Niš": "nis" };
+const CITY_IN = {
+  Beograd: T("в Белграде", "in Belgrade", "u Beogradu"),
+  "Novi Sad": T("в Нови-Саде", "in Novi Sad", "u Novom Sadu"),
+  "Niš": T("в Нише", "in Niš", "u Nišu"),
+};
+export const citySlug = id => `donate-blood-${CITY_SLUG[id]}`;
+const fill = (tpl, map) => Object.fromEntries(Object.entries(tpl).map(([l, v]) => [l, v.replace(/\{(\w+)\}/g, (_, k) => tx(map[k], l))]));
+
+for (const c of CITIES) {
+  PAGES.push({
+    slug: citySlug(c.id),
+    city: c.id,
+    title: fill(T("Где сдать кровь {in}: адреса, часы работы, телефоны | VaxSeal", "Where to donate blood {in}: addresses, hours, phones | VaxSeal", "Gde dati krv {in}: adrese, radno vreme, telefoni | VaxSeal"), { in: CITY_IN[c.id] }),
+    h1: fill(T("Где сдать кровь {in}", "Where to donate blood {in}", "Gde dati krv {in}"), { in: CITY_IN[c.id] }),
+    description: fill(T(
+      "Пункты сдачи крови {in}: адреса, часы работы и телефоны, мобильные акции, условия для доноров и медотводы по сербским правилам.",
+      "Blood donation sites {in}: addresses, opening hours and phone numbers, mobile drives, donor criteria and Serbian deferral rules.",
+      "Punktovi za davanje krvi {in}: adrese, radno vreme i telefoni, mobilne akcije, uslovi za davaoce i razlozi za odbijanje.",
+    ), { in: CITY_IN[c.id] }),
+  });
+}
+
+for (const b of adultBoosters) {
+  PAGES.push({
+    slug: `vaccine-${b.id}`,
+    vaccine: b.id,
+    title: Object.fromEntries(SEO_LANGS.map(l => [l, `${tx(b.name, l)}: ${tx(T("прививка взрослым в Сербии", "adult vaccination in Serbia", "vakcinacija odraslih u Srbiji"), l)} | VaxSeal`])),
+    h1: Object.fromEntries(SEO_LANGS.map(l => [l, `${tx(b.name, l)}: ${tx(T("прививка взрослым", "vaccination for adults", "vakcinacija odraslih"), l)}`])),
+    description: Object.fromEntries(SEO_LANGS.map(l => {
+      const text = [b.who, b.course, b.booster].filter(Boolean).map(x => tx(x, l)).join(" ");
+      return [l, text.length > 158 ? text.slice(0, text.lastIndexOf(" ", 155)) + "…" : text];
+    })),
+  });
+}
+
+PAGES.push({
+  slug: "faq",
+  title: T("Донорство крови в Сербии: частые вопросы — татуировка, прививка, простуда, интервал | VaxSeal", "Blood donation in Serbia FAQ: tattoos, vaccines, colds, intervals | VaxSeal", "Davanje krvi u Srbiji — česta pitanja: tetovaža, vakcina, prehlada, razmak | VaxSeal"),
+  h1: T("Частые вопросы о донорстве крови и прививках в Сербии", "Blood donation and vaccination in Serbia: frequently asked questions", "Česta pitanja o davanju krvi i vakcinaciji u Srbiji"),
+  description: T(
+    "Как часто можно сдавать кровь, кто может быть донором, можно ли сдавать кровь после татуировки, прививки, простуды, удаления зуба, во время месячных; может ли иностранец сдать кровь в Сербии.",
+    "How often you can give blood, who can donate, donating after a tattoo, vaccine, cold or tooth extraction, during your period, and whether foreigners can donate in Serbia.",
+    "Koliko često se može davati krv, ko može biti davalac, davanje krvi posle tetovaže, vakcine, prehlade, vađenja zuba i tokom menstruacije.",
+  ),
+});
+
 export const pagesFor = lang => PAGES.filter(p => !p.langs || p.langs.includes(lang));
 export const pagePath = (lang, slug) => `/${lang}/${slug ? `${slug}/` : ""}`;
 
@@ -106,6 +157,7 @@ const NAV = {
   vaccines: T("Вакцинация взрослых", "Adult vaccination", "Vakcinacija odraslih"),
   foreigners: T("Иностранцам", "For foreigners", ""),
   places: T("Пункты", "Places", "Punktovi"),
+  faq: T("Вопросы", "FAQ", "Pitanja"),
 };
 const OPEN_APP = T("Открыть приложение", "Open the app", "Otvori aplikaciju");
 const sources = (keys, lang) => `<h2>${esc(t("sourcesTitle", lang))}</h2>
@@ -161,7 +213,7 @@ function sectionVaccines(lang) {
   return `
 <p>${esc(t("adultIntro", lang))}</p>
 <h2>${esc(t("adultCategoriesTitle", lang))}</h2>${ul(ADULT_CATEGORIES.map(c => `${tx(c.label, lang)}: ${tx(c.text, lang)}`))}
-${adultBoosters.map(b => `<h2>${esc(tx(b.name, lang))}</h2>
+${adultBoosters.map(b => `<h2>${link(lang, `vaccine-${b.id}`, tx(b.name, lang))}</h2>
 ${ADULT_FIELDS.filter(([f]) => b[f]).map(([f, label]) => `<p><strong>${esc(t(label, lang))}:</strong> ${esc(tx(b[f], lang))}</p>`).join("\n")}`).join("")}
 ${vaccineSafety.map(s => `<h2>${esc(tx(s.title, lang))}</h2>${ul(s.items.map(x => tx(x, lang)))}`).join("")}
 <h2>${esc(t("adultNoRecords", lang))}</h2><p>${esc(tx(adultNoRecordsText, lang))}</p>
@@ -190,25 +242,108 @@ function placesList(list, lang) {
 }
 
 function sectionPlaces(lang) {
-  return `<h2>${esc(t("kindDonation", lang))}</h2>${placesList(PLACES.filter(p => p.kind !== "vaccination"), lang)}
+  return `<ul>${PAGES.filter(p => p.city).map(p => `<li>${link(lang, p.slug, tx(p.h1, lang))}</li>`).join("")}</ul>
+<h2>${esc(t("kindDonation", lang))}</h2>${placesList(PLACES.filter(p => p.kind !== "vaccination"), lang)}
 <h2>${esc(t("kindVaccination", lang))}</h2>${placesList(PLACES.filter(p => p.kind === "vaccination"), lang)}`;
 }
 
 function sectionHome(lang) {
   return `<p>${esc(t("welcomeLine1", lang))}</p>
-<ul>${pagesFor(lang).filter(p => p.slug).map(p => `<li><a href="${pagePath(lang, p.slug)}">${esc(tx(p.h1, lang))}</a>: ${esc(tx(p.description, lang))}</li>`).join("")}</ul>
+<ul>${pagesFor(lang).filter(p => p.slug && NAV[p.slug]).map(p => `<li><a href="${pagePath(lang, p.slug)}">${esc(tx(p.h1, lang))}</a>: ${esc(tx(p.description, lang))}</li>`).join("")}</ul>
+<ul>${PAGES.filter(p => p.city).map(p => `<li>${link(lang, p.slug, tx(p.h1, lang))}</li>`).join("")}</ul>
 <p>${esc(t("noSignup", lang))}</p>`;
 }
 
-const BODY = { "": sectionHome, donation: sectionDonation, deferrals: sectionDeferrals, blood: sectionBlood, vaccines: sectionVaccines, foreigners: sectionForeigners, places: sectionPlaces };
+const link = (lang, slug, text) => `<a href="${pagePath(lang, slug)}">${esc(text)}</a>`;
+const deferralLine = (r, lang) => `${tx(r.what, lang)}: ${tx(r.period, lang)}${r.from ? ` (${tx(r.from, lang)})` : ""}.`;
+
+function sectionCity(lang, page) {
+  const donate = PLACES.filter(p => p.city === page.city && p.kind !== "vaccination");
+  const vax = PLACES.filter(p => p.city === page.city && p.kind === "vaccination");
+  const others = CITIES.filter(c => c.id !== page.city);
+  return `<p>${esc(tx(page.description, lang))}</p>
+<h2>${esc(t("kindDonation", lang))}</h2>${placesList(donate, lang)}
+<p>${esc(tx(T(
+    "Мобильные акции Института за трансфузию крви Србије проходят в разных районах и городах; актуальный график —",
+    "Mobile drives by the Blood Transfusion Institute of Serbia move between neighbourhoods and towns; current schedule:",
+    "Mobilne akcije Instituta za transfuziju krvi Srbije održavaju se u raznim delovima grada i mestima; aktuelni raspored:",
+  ), lang))} <a href="${ITKS_URL}" rel="noopener">itks.rs</a>.</p>
+<h2>${esc(t("eligibilityTitle", lang))}</h2>
+<dl>${eligibility.map(r => `<dt>${esc(tx(r.k, lang))}</dt><dd>${esc(tx(r.v, lang))}</dd>`).join("")}</dl>
+<p>${esc(tx(eligibilityNote, lang))}</p>
+<ul><li>${link(lang, "donation", tx(PAGES.find(p => p.slug === "donation").h1, lang))}</li>
+<li>${link(lang, "deferrals", tx(PAGES.find(p => p.slug === "deferrals").h1, lang))}</li>
+<li>${link(lang, "faq", tx(PAGES.find(p => p.slug === "faq").h1, lang))}</li></ul>
+${vax.length ? `<h2>${esc(t("kindVaccination", lang))}</h2>${placesList(vax, lang)}` : ""}
+<p>${others.map(c => link(lang, citySlug(c.id), tx(PAGES.find(p => p.city === c.id).h1, lang))).join(" · ")}</p>`;
+}
+
+function sectionVaccine(lang, page) {
+  const b = adultBoosters.find(x => x.id === page.vaccine);
+  const cat = ADULT_CATEGORIES.find(c => c.id === b.category);
+  const where = PLACES.filter(p => p.kind === "vaccination");
+  return `${cat ? `<p><strong>${esc(tx(cat.label, lang))}.</strong> ${esc(tx(cat.text, lang))}</p>` : ""}
+${ADULT_FIELDS.filter(([f]) => b[f]).map(([f, label]) => `<h2>${esc(t(label, lang))}</h2><p>${esc(tx(b[f], lang))}</p>`).join("\n")}
+<h2>${esc(t("adultNoRecords", lang))}</h2><p>${esc(tx(adultNoRecordsText, lang))}</p>
+<p>${link(lang, "vaccines", tx(PAGES.find(p => p.slug === "vaccines").h1, lang))}</p>
+${sources(ADULT_SOURCE_KEYS, lang)}
+<h2>${esc(t("whereTitle", lang))}</h2>${placesList(where, lang)}`;
+}
+
+// Questions people actually type into search. Answers are assembled from the
+// same reviewed data the app shows.
+const byEn = (list, word) => list.find(r => tx(r.what, "en").includes(word));
+export function faqItems(lang) {
+  const interval = eligibility.find(r => tx(r.k, "en") === "Interval");
+  const basics = eligibility.filter(r => ["Age", "Weight", "Haemoglobin"].includes(tx(r.k, "en")));
+  const defer = (...words) => words.map(w => byEn(temporaryDeferrals, w)).filter(Boolean).map(r => deferralLine(r, lang)).join(" ") + " " + tx(deferralNote, lang);
+  const items = [
+    [T("Как часто можно сдавать кровь?", "How often can you donate blood?", "Koliko često se može davati krv?"),
+      `${tx(interval.v, lang).replace(/^./, ch => ch.toUpperCase())}. ${tx(eligibilityNote, lang)}`],
+    [T("Кто может стать донором крови в Сербии?", "Who can donate blood in Serbia?", "Ko može da bude davalac krvi u Srbiji?"),
+      basics.map(r => `${tx(r.k, lang)}: ${tx(r.v, lang)}`).join("; ") + ". " + tx(eligibilityNote, lang)],
+    [T("Можно ли сдавать кровь после татуировки или пирсинга?", "Can I donate blood after a tattoo or piercing?", "Da li mogu da dam krv posle tetovaže ili pirsinga?"), defer("Tattoo")],
+    [T("Можно ли сдавать кровь после удаления зуба?", "Can I donate blood after a tooth extraction?", "Da li mogu da dam krv posle vađenja zuba?"), defer("Tooth extraction")],
+    [T("Можно ли сдавать кровь после простуды или ОРВИ?", "Can I donate blood after a cold?", "Da li mogu da dam krv posle prehlade?"), defer("Mild infection", "Runny nose")],
+    [T("Можно ли сдавать кровь после прививки?", "Can I donate blood after a vaccine?", "Da li mogu da dam krv posle vakcinacije?"),
+      vaccineDeferrals.map(r => deferralLine(r, lang)).join(" ") + " " + tx(deferralNote, lang)],
+    [T("Можно ли сдавать кровь во время месячных?", "Can I donate blood during my period?", "Da li mogu da dam krv tokom menstruacije?"), defer("Menstruation")],
+    [T("Можно ли сдавать кровь после родов и при кормлении грудью?", "Can I donate blood after giving birth or while breastfeeding?", "Da li mogu da dam krv posle porođaja ili tokom dojenja?"), defer("Childbirth", "Breastfeeding")],
+    [T("Можно ли сдавать кровь после алкоголя?", "Can I donate blood after drinking alcohol?", "Da li mogu da dam krv posle alkohola?"), defer("Heavy drinking")],
+    [T("Можно ли сдавать кровь с низким гемоглобином?", "Can I donate blood with low haemoglobin?", "Da li mogu da dam krv sa niskim hemoglobinom?"), defer("Low haemoglobin")],
+  ];
+  if (lang !== "sr") {
+    const im = donationImmigrants;
+    items.push([T("Может ли иностранец сдать кровь в Сербии?", "Can a foreigner donate blood in Serbia?", ""),
+      [im.withPermit.items[0], im.withoutPermit.items[0], im.note].map(x => tx(x, lang)).join(" ")]);
+    items.push([T("Дают ли выходной за сдачу крови в Сербии?", "Do you get a day off for donating blood in Serbia?", ""),
+      tx(im.withPermit.items[2], lang)]);
+  }
+  for (const c of CITIES) {
+    const here = PLACES.filter(p => p.city === c.id && p.kind !== "vaccination");
+    if (!here.length) continue;
+    const pg = PAGES.find(p => p.city === c.id);
+    items.push([{ [lang]: tx(pg.h1, lang) + "?" },
+      here.map(p => `${tx(p.name, lang)}, ${p.address}${p.hours ? ` (${tx(p.hours, lang)})` : ""}${p.phone ? `, ${p.phone}` : ""}`).join("; ") + ".", citySlug(c.id)]);
+  }
+  return items.map(([q, a, slug]) => ({ q: tx(q, lang), a, slug }));
+}
+
+function sectionFaq(lang) {
+  return faqItems(lang).map(({ q, a, slug }) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>${slug ? `<p>${link(lang, slug, tx(PAGES.find(p => p.slug === slug).h1, lang))}</p>` : ""}`).join("\n")
+    + `\n<p>${link(lang, "deferrals", tx(PAGES.find(p => p.slug === "deferrals").h1, lang))} · ${link(lang, "donation", tx(PAGES.find(p => p.slug === "donation").h1, lang))}</p>`;
+}
+
+const BODY = { "": sectionHome, donation: sectionDonation, deferrals: sectionDeferrals, blood: sectionBlood, vaccines: sectionVaccines, foreigners: sectionForeigners, places: sectionPlaces, faq: sectionFaq };
+const bodyFor = page => BODY[page.slug] || (page.city ? sectionCity : page.vaccine ? sectionVaccine : null);
 
 export function renderPage(lang, page) {
-  const nav = pagesFor(lang).filter(p => p.slug).map(p => `<a href="${pagePath(lang, p.slug)}">${esc(tx(NAV[p.slug], lang))}</a>`).join(" · ");
+  const nav = pagesFor(lang).filter(p => p.slug && NAV[p.slug]).map(p => `<a href="${pagePath(lang, p.slug)}">${esc(tx(NAV[p.slug], lang))}</a>`).join(" · ");
   const langLinks = SEO_LANGS.filter(l => pagesFor(l).some(p => p.slug === page.slug))
     .map(l => `<a href="${pagePath(l, page.slug)}" hreflang="${l}" lang="${l}">${l.toUpperCase()}</a>`).join(" ");
   const html = `<div class="seo-content">
 <header><a href="${pagePath(lang, "")}"><img src="/logo.png" alt="" width="40" height="40"> VaxSeal</a> <nav>${nav}</nav> <nav>${langLinks}</nav></header>
-<main><h1>${esc(tx(page.h1, lang))}</h1>${BODY[page.slug](lang)}
+<main><h1>${esc(tx(page.h1, lang))}</h1>${bodyFor(page)(lang, page)}
 <p><a href="/">${esc(tx(OPEN_APP, lang))}</a></p></main>
 <footer><p>${esc(t("disclaimer", lang))}</p></footer>
 </div>`;
@@ -245,6 +380,25 @@ export function jsonLd(lang, page) {
       ],
     },
   ];
+  if (page.slug === "faq") {
+    graph.push({
+      "@type": "FAQPage", "@id": `${url}#faq`, inLanguage: lang,
+      mainEntity: faqItems(lang).map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    });
+  }
+  if (page.city) {
+    graph.push({
+      "@type": "ItemList", name: tx(page.h1, lang),
+      itemListElement: PLACES.filter(p => p.city === page.city && p.kind !== "vaccination").map((p, i) => ({
+        "@type": "ListItem", position: i + 1,
+        item: {
+          "@type": "MedicalOrganization", name: tx(p.name, lang), telephone: p.phone || undefined, url: p.url || undefined,
+          address: { "@type": "PostalAddress", streetAddress: p.address, addressLocality: p.city, addressCountry: "RS" },
+          ...(p.pos ? { geo: { "@type": "GeoCoordinates", latitude: p.pos[0], longitude: p.pos[1] } } : {}),
+        },
+      })),
+    });
+  }
   if (page.slug === "places") {
     graph.push({
       "@type": "ItemList",
