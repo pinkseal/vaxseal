@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useLang, LangToggle } from "../lib/i18n.jsx";
 import { BLOOD_GROUPS } from "../data/donation.js";
+import { GroupLabel } from "../components/content.jsx";
 import { CITIES, cityName } from "../data/places.js";
 import { Button, Chip, Field, inputCls, Icon } from "../components/ui.jsx";
 import { BrandMark, Logo, PartnersStrip } from "../components/brand.jsx";
@@ -61,7 +62,7 @@ export function BasicScreen({ data, onChange, onNext, onBack }) {
         </Field>
         <Field group label={t.bloodGroupLabel} hint={t.bloodGroupHint}>
           <div className="flex flex-wrap gap-1.5">
-            {BLOOD_GROUPS.map(g => <Chip key={g} active={data.bloodGroup === g} onClick={() => onChange({ ...data, bloodGroup: data.bloodGroup === g ? "" : g })} accent="blood">{g}</Chip>)}
+            {BLOOD_GROUPS.map(g => <Chip key={g} active={data.bloodGroup === g} onClick={() => onChange({ ...data, bloodGroup: data.bloodGroup === g ? "" : g })} accent="blood"><GroupLabel g={g} /></Chip>)}
           </div>
         </Field>
       </div>
